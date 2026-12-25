@@ -15,7 +15,7 @@
   "navigation": {
     "tabs": [
       {
-        "tab": "Residential Proxies",
+        "tab": "Proxies & Scraping",
         "groups": [
           {
             "group": "Get started",
@@ -33,6 +33,12 @@
             ]
           },
           {
+            "group": "Web scraping",
+            "pages": [
+              "scraping/overview"
+            ]
+          },
+          {
             "group": "Help",
             "pages": [
               "proxy/residential/errors",
@@ -43,60 +49,40 @@
         ]
       },
       {
-        "tab": "Documentation",
+        "tab": "VPN & Infrastructure API",
         "groups": [
           {
-            "group": "Introduction",
+            "group": "API access",
             "pages": [
-              "quickstart"
-            ]
-          },
-          {
-            "group": "About Ping Network",
-            "pages": [
-              "what-is-ping",
-              "overview/key-features",
-              "overview/solutions",
-              "overview/contribute"
-            ]
-          },
-          {
-            "group": "Protocol Architecture",
-            "pages": [
-              "overview/architecture",
-              "overview/validators",
-              "overview/nodes"
-            ]
-          },
-          {
-            "group": "$PING",
-            "pages": [
-              "overview/points"
-            ]
-          },
-          {
-            "group": "Help center",
-            "pages": [
-              "help/faq"
+              "Clients/API-overview"
             ]
           }
         ]
       },
       {
-        "tab": "Private Proxies/VPN",
+        "tab": "Decentralized Economy",
         "groups": [
           {
-            "group": "For businesses",
+            "group": "Crypto and community",
             "pages": [
-              "Clients/API-overview"
+              "economy/overview",
+              "help/faq",
+              "overview/points",
+              "overview/contribute",
+              "quickstart"
             ]
           },
           {
-            "group": "API Endpoints",
-            "openapi": {
-              "source": "/swagger.json",
-              "directory": "api-reference"
-            }
+            "group": "Network design",
+            "pages": [
+              "what-is-ping",
+              "overview/key-features",
+              "overview/solutions",
+              "overview/architecture",
+              "overview/nodes",
+              "overview/validators",
+              "overview/security"
+            ]
           }
         ]
       }
@@ -136,6 +122,10 @@
     {
       "source": "/proxy/geotarget/residentalproxiesgeo",
       "destination": "/proxy/geotarget/country"
+    },
+    {
+      "source": "/api-reference/:slug*",
+      "destination": "/Clients/API-overview"
     }
   ]
 }

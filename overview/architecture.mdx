@@ -5,7 +5,11 @@ iconType: "solid"
 description: "Ping utilizes a decentralized network of nodes to create a universal next-gen networking infrastructure tailored for business needs."
 ---
 
-By tapping into global resources, including user hardware and dedicated hardware, Ping enables scalable and cost-efficient solutions. Our infrastructure relies on a robust verification layer to ensure secure traffic processing and maintain the integrity of the network. Operating as a rollup on Solana, Ping ensures that essential data is immutably committed to the blockchain, guaranteeing secure and transparent network operations.
+import DesignNote from "/snippets/design-note.mdx";
+
+<DesignNote />
+
+By tapping into global resources, including user hardware and dedicated hardware, Ping enables scalable and cost-efficient solutions. Our infrastructure relies on a robust verification layer to ensure secure traffic processing and maintain the integrity of the network. The design is a rollup on Solana, with essential data committed to the blockchain.
 
 <Frame>
   ![](/doc_architecture\(4\).png)
@@ -41,7 +45,7 @@ Ping Network is built on top of **Solana**, using it as the foundation for all c
 To secure its validator layer, Ping integrates **Jito’s re-staking model**, allowing validators to lock liquidity while earning additional rewards. This model supports economic security and enables **slashing** mechanisms for validators who misbehave or underperform.\
 Governance, validator logic, and oracle coordination are managed through **Cambrian’s Node Consensus Network (NCN)** and **Proof of Authority (PoA)** tooling. NCN Operators deploy validator code, manage metadata oracles, and help drive protocol evolution on a dedicated L2 environment.
 
-## What lives where
+## What is designed to live where
 
 - **On Solana**: token minting and burning, reward distribution, validator metadata, governance state
 - **On L2**: proof verification, fraud detection, smart contracts for reputation and payouts

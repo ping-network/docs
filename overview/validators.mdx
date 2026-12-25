@@ -5,6 +5,10 @@ iconType: "solid"
 description: "Validators are a critical part of Ping’s decentralized infrastructure."
 ---
 
+import DesignNote from "/snippets/design-note.mdx";
+
+<DesignNote />
+
 ## Introduction
 
 Validators operate on a specialized Layer 2 (L2) system built on top of Solana, and are responsible for validating network activity, managing access, and distributing rewards. Validators are a core part of the Ping Network. They help keep the network secure, fair, and operational by handling key responsibilities:
@@ -59,7 +63,11 @@ Smart contracts involved:
 
 ## Staking & Security (Jito Restaking)
 
-To become a validator, you must stake \$VRT — this gives you access to validator duties and reward eligibility. Ping uses **Jito Restaking** to secure the L2 ledger and provide extra yield to stakers.
+<Warning>
+  Staking is not open. Do not send funds to anyone who offers Ping validator staking.
+</Warning>
+
+In the design, a validator stakes \$VRT to get validator duties, and **Jito Restaking** secures the L2 ledger.
 
 Rewards are based on:
 
@@ -67,6 +75,4 @@ Rewards are based on:
 - Network performance
 - Ping tokenomics and distribution logic
 
-> In early phases, validators are directly paid for securing the network.
->
 > If a validator misbehaves and a majority confirms it, **slashing** is applied — burning part of their funds.
