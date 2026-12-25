@@ -20,11 +20,13 @@ USERNAME-session-abc123:PASSWORD
 
 ## `lifetime`
 
-How long the session lasts, from 1 to 120 minutes. The default is 40 minutes. Add it after `session`:
+How long the session keeps its IP, from 1 to 120 minutes. The time is counted from the first request. After that, the same session ID gets a new IP. Add it after `session`:
 
 ```text
 USERNAME-cc-US-session-abc123-lifetime-60:PASSWORD
 ```
+
+Without `lifetime`, the session has no fixed end. It usually keeps the IP for more than 40 minutes, often for hours, but the IP can change at any time. Set `lifetime` if you need the IP to change on schedule.
 
 ## Examples
 
