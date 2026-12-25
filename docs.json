@@ -94,11 +94,6 @@
         "name": "X (Twitter)",
         "icon": "x-twitter",
         "url": "https://x.com/pingnetwork_io"
-      },
-      {
-        "name": "Discord",
-        "icon": "discord",
-        "url": "https://discord.gg/pingnetwork"
       }
     ]
   },
@@ -106,10 +101,6 @@
     {
       "type": "twitter",
       "url": "https://x.com/pingnetwork_io"
-    },
-    {
-      "type": "discord",
-      "url": "https://discord.gg/pingnetwork"
     }
   ],
   "redirects": [
