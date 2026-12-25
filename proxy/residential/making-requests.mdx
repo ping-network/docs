@@ -1,218 +1,91 @@
 ---
 title: "Making Requests"
+description: "Username parameters and code examples."
 ---
 
-This guide covers how to make requests through the Ping Residential Proxy Gateway, including parameter configuration and code examples.
+Connect to `proxy.pingnetwork.io` with the username and password from [Residential Proxies → Credentials](https://dashboard.pingnetwork.io/residential-proxies/credentials). Port `7776` accepts a plain HTTP connection, port `7777` accepts a TLS connection. The port does not limit which sites you can open.
 
-## Basic Request Structure
+## Username parameters
 
-All requests follow standard HTTP/HTTPS proxy protocols. You'll need to:
+Add parameters to the username, separated by hyphens. The password does not change.
 
-1. Specify the proxy endpoint
-2. Provide authentication credentials
-3. Make your request to the target URL
-
-## Authentication
-
-Authentication is handled through proxy user credentials in the format:
-
-```
-USERNAME:PASSWORD
+```text
+USERNAME-cc-US-session-abc123-lifetime-60:PASSWORD
 ```
 
-To obtain credentials, please contact our support team ([support@pingnetwork.io](mailto:support@pingnetwork.io)).
+| Parameter | What it does | Values | Example |
+| --- | --- | --- | --- |
+| `cc` | Country of the IP address | Two-letter country code, any case | `cc-US` |
+| `session` | Keeps the same IP address | 6 to 15 letters and digits | `session-abc123` |
+| `lifetime` | How long the session lasts | 1 to 120 minutes, 40 by default | `lifetime-60` |
 
-## Request Parameters
+All parameters are optional.
 
-You can customize your proxy requests by adding parameters to the username string. Parameters are separated by hyphens (`-`).
+<Warning>
+  Keep this order: `cc`, then `session`, then `lifetime`. A username in a different order is rejected with `407`.
+</Warning>
 
-### Username Format
+## IP rotation
 
-```
-USERNAME[-parameter-value]...:PASSWORD
-```
+Without a session, every new connection to the proxy gets a random IP address. Many HTTP clients reuse one connection for several requests, and those requests share one IP. To change the IP on every request, open a new connection each time. To keep the IP on purpose, use a [session](/proxy/residential/sessions).
 
-### Available Parameters
+## Code examples
 
-#### Country Code (`cc`)
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    # Random country
+    curl -x http://USERNAME:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/json
 
-Select a specific country for your proxy request.
+    # Germany
+    curl -x http://USERNAME-cc-DE:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/json
 
-- **Parameter**: `cc`
-- **Format**: ISO Alpha-2 country code (case-insensitive)
-- **Example**: `cc-US` for United States, `cc-GB` for United Kingdom
+    # Germany, TLS connection to the proxy
+    curl -x https://USERNAME-cc-DE:PASSWORD@proxy.pingnetwork.io:7777 https://ipinfo.io/json
+    ```
+  </Tab>
+  <Tab title="Python">
+    ```python
+    # pip install requests
+    import requests
 
-Example username with country selection:
+    proxy = "http://USERNAME-cc-DE:PASSWORD@proxy.pingnetwork.io:7776"
+    proxies = {"http": proxy, "https": proxy}
 
-```
-USERNAME-cc-US:PASSWORD
-```
+    response = requests.get("https://ipinfo.io/json", proxies=proxies, timeout=30)
+    print(response.json())
+    ```
+  </Tab>
+  <Tab title="Node.js">
+    ```javascript
+    // npm install axios https-proxy-agent
+    // Save as example.mjs
+    import axios from "axios";
+    import { HttpsProxyAgent } from "https-proxy-agent";
 
-#### City (`city`)
+    const agent = new HttpsProxyAgent(
+      "http://USERNAME-cc-DE:PASSWORD@proxy.pingnetwork.io:7776"
+    );
 
-Target a specific city within a country.
-
-- **Parameter**: `city`
-- **Format**: City name in English (case-insensitive)
-- **Example**: `city-London`, `city-NewYork`
-
-#### Region (`region`)
-
-Target a specific region or state within a country.
-
-- **Parameter**: `region`
-- **Format**: Region/state name in English (case-insensitive, use dots for spaces: new.hampshire)
-- **Example**: `region-california`, `region-new.hampshire`
-
-#### Continent (`continent`)
-
-Target a specific continent for your proxy request.
-
-- **Parameter**: `continent`
-- **Format**: Continent name (use dots for spaces: north.america)
-- **Example**: `continent-europe`, `continent-north.america`
-
-#### Session ID (`session`)
-
-Maintain the same IP address across multiple requests.
-
-- **Parameter**: `session`
-- **Format**: A unique alphanumeric string, 6 to 15 characters long.
-- **Session Duration**: from 1 up to 120 minutes
-- **Example**: `session-abc123`
-
-#### Session Lifetime (`lifetime`)
-
-Specify the duration for a session in minutes.
-
-- **Parameter**: `lifetime`
-- **Format**: Number of minutes (1-120)
-- **Default**: 40 minutes if not specified
-- **Example**: `lifetime-60`
-
-### Complete Parameter Example
-
-Once all parameters are available, you'll be able to combine them:
-
-```
-USERNAME-cc-US-region-California-city-LosAngeles-session-abc123-lifetime-60:PASSWORD
-```
-
-## Code Examples
-
-### Random Proxy (Default)
-
-Make a request through a random residential proxy:
-
-#### cURL
-
-```bash
-curl -x USERNAME:PASSWORD@proxy.pingnetwork.io:7776 https://ipecho.net/plain
-```
-
-#### Python (requests)
-
-```python
-import requests
-
-proxies = {
-    'http': 'http://USERNAME:PASSWORD@proxy.pingnetwork.io:7776',
-    'https': 'https://USERNAME:PASSWORD@proxy.pingnetwork.io:7777'
-}
-
-response = requests.get('https://ipecho.net/plain', proxies=proxies)
-print(response.json())
-```
-
-#### Node.js (axios)
-
-```javascript
-const axios = require('axios');
-const HttpsProxyAgent = require('https-proxy-agent');
-
-const proxyUrl = 'http://USERNAME:PASSWORD@proxy.pingnetwork.io:7776';
-const agent = new HttpsProxyAgent(proxyUrl);
-
-axios.get('https://ipecho.net/plain', { 
-    httpsAgent: agent 
-})
-.then(response => {
+    const response = await axios.get("https://ipinfo.io/json", {
+      httpsAgent: agent,
+      proxy: false,
+      timeout: 30000,
+    });
     console.log(response.data);
-})
-.catch(error => {
-    console.error('Error:', error);
-});
-```
+    ```
+  </Tab>
+</Tabs>
 
-### Country-Specific Proxy
+## Limits
 
-Route your request through a specific country:
+- `https://` sites open on port 443 only.
+- Tor addresses and private network addresses are blocked.
+- There is no cap on the number of concurrent connections.
 
-#### cURL
+## Best practices
 
-```bash
-curl -x USERNAME-cc-GB:PASSWORD@proxy.pingnetwork.io:7776 https://ipecho.net/plain
-```
-
-#### Python (requests)
-
-```python
-import requests
-
-# Request through UK proxy
-proxies = {
-    'http': 'http://USERNAME-cc-GB:PASSWORD@proxy.pingnetwork.io:7776',
-    'https': 'https://USERNAME-cc-GB:PASSWORD@proxy.pingnetwork.io:7777'
-}
-
-response = requests.get('https://ipecho.net/plain', proxies=proxies)
-print(response.json())
-```
-
-#### Node.js (axios)
-
-```javascript
-const axios = require('axios');
-const HttpsProxyAgent = require('https-proxy-agent');
-
-// Request through German proxy
-const proxyUrl = 'http://USERNAME-cc-DE:PASSWORD@proxy.pingnetwork.io:7776';
-const agent = new HttpsProxyAgent(proxyUrl);
-
-axios.get('https://ipecho.net/plain', { 
-    httpsAgent: agent 
-})
-.then(response => {
-    console.log(response.data);
-})
-.catch(error => {
-    console.error('Error:', error);
-});
-```
-
-## Response Handling
-
-The proxy gateway returns the response from your target URL unchanged. Handle responses according to your target API's documentation.
-
-### Error Codes
-
-Common proxy-related errors:
-
-- **407 Proxy Authentication Required** - Invalid credentials
-- **429 Too Many Requests** - Rate limit exceeded
-- **503 Service Unavailable** - No proxies available for the specified parameters
-
-## Best Practices
-
-1. **Use HTTPS endpoint** when possible for better security
-2. **Handle errors gracefully** - Implement retry logic for temporary failures
-3. **Respect rate limits** - Avoid overwhelming the proxy service
-4. **Keep credentials secure** - Never commit credentials to version control
-
-## Need Help?
-
-Contact our support team [support@pingnetwork.io](mailto:support@pingnetwork.io) for:
-
-- Credential requests
-- Technical assistance
-- Feature requests
+1. Set a timeout of about 30 seconds. Residential IPs are slower than datacenter ones.
+2. Retry `502` and `503`. A retry on a new connection usually goes through another IP.
+3. Do not retry `407` in a loop. Fix the login or the balance first, see [Errors](/proxy/residential/errors).
+4. Keep credentials out of version control.

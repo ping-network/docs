@@ -1,40 +1,67 @@
 ---
 title: "Getting Started"
+description: "Create an account, get traffic and send your first request in a few minutes."
 ---
 
-Our service provides access to a global network of residential proxies, allowing you to make requests from real IP addresses across different locations.
+Ping Residential Proxies route your requests through real residential IP addresses: 40M+ IPs in 100+ countries. You connect with a standard HTTP or HTTPS proxy, so any client with proxy support works.
 
-## Overview
+## 1. Create an account
 
-Ping Residential Proxy Gateway offers:
+[Sign up](https://dashboard.pingnetwork.io/sign-up) and open **Residential Proxies** in the [dashboard](https://dashboard.pingnetwork.io/residential-proxies).
 
-- **Global residential IPs** - Access to genuine residential IP addresses from around the world
-- **Country-level targeting** - Route requests through specific countries
-- **Simple integration** - Standard HTTP/HTTPS proxy protocols
+## 2. Get traffic
 
-## Endpoints
+You need traffic on your balance before the proxy accepts connections.
 
-We provide two proxy endpoints:
+- **Free trial.** Click **Try 100 MB free** and tell us what you plan to use proxies for. The traffic is added right away, once per account. The number of free trials per day is limited.
+- **Top up.** Pay from $10 in USDT or USDC. See [Pricing and Balance](/proxy/residential/pricing).
 
-- **HTTPS Proxy**: `https://proxy.pingnetwork.io:7777`
-- **HTTP Proxy**: `http://proxy.pingnetwork.io:7776`
+## 3. Create a proxy login
 
-## Authentication
+Open [Residential Proxies → Credentials](https://dashboard.pingnetwork.io/residential-proxies/credentials) and click **Create Credential**. You get a username and a password. You can create several credentials, for example one per project, and archive the ones you no longer need.
 
-All requests require authentication using proxy user credentials. To obtain your credentials, please contact our support team: [support@pingnetwork.io](mailto:support@pingnetwork.io)
+<Note>
+  The proxy login is not your dashboard login. Use only the username and password from the Credentials page.
+</Note>
 
-## Quick Example
+## 4. Send a request
 
-Here's a simple example using cURL to make a request through a random residential proxy:
+Replace `USERNAME` and `PASSWORD` with your proxy login:
 
 ```bash
-curl -x USERNAME:PASSWORD@proxy.pingnetwork.io:7776 https://ipecho.net/plain
+curl -x http://USERNAME:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/json
 ```
 
-This request will route through a random residential IP address from our global pool.
+The response shows the residential IP address your request came from. To choose a country, add it to the username:
 
-## Next Steps
+```bash
+curl -x http://USERNAME-cc-US:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/json
+```
 
-- Making Requests - Learn about request parameters and advanced usage
-- Contact support team [support@pingnetwork.io](mailto:support@pingnetwork.io) to obtain your credentials
-- Review our code examples for your preferred programming language
+If you get an error instead, see [Errors](/proxy/residential/errors).
+
+## Proxy address
+
+| Address | Connection to the proxy |
+| --- | --- |
+| `http://proxy.pingnetwork.io:7776` | Plain HTTP. Works with every client. |
+| `https://proxy.pingnetwork.io:7777` | Encrypted with TLS. Your proxy login is not visible on the network. The client must support HTTPS proxies. |
+
+Both ports open `http://` and `https://` sites and use the same login. SOCKS5 is not supported.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Making Requests" icon="code" href="/proxy/residential/making-requests">
+    Username parameters and examples in cURL, Python and Node.js
+  </Card>
+  <Card title="Country Targeting" icon="globe" href="/proxy/geotarget/country">
+    Choose the country of the IP address
+  </Card>
+  <Card title="Sessions" icon="link" href="/proxy/residential/sessions">
+    Keep the same IP address for up to 120 minutes
+  </Card>
+  <Card title="Pricing and Balance" icon="credit-card" href="/proxy/residential/pricing">
+    Price per GB, top-ups and how traffic is counted
+  </Card>
+</CardGroup>

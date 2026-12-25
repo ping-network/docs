@@ -1,112 +1,73 @@
 ---
-title: "Sessions Control"
+title: "Sessions"
+description: "Keep the same IP address across several requests."
 ---
 
-By default, each request to our proxy server generates a new IP address. However, you can use session parameters to maintain the same IP address for multiple requests. This feature is useful for tasks that require a stable connection, such as web resources with session-based authentication.\
-**Session Parameters**
+Without a session, every new connection gets a random IP address. Add `session` to the username to keep one IP, for example when a site expects one visitor to stay on one address.
 
-We offer the `session` parameter to ensure you keep the same IP for all following requests.
+## `session`
 
-### The`session`parameter
+Any ID you make up: 6 to 15 letters and digits, no other characters.
 
-- A unique alphanumeric string, 6 to 15 characters long.
-- Optimized for the highest overall success rate.
-- May change IP address in favor of stability.
-- Works with the `lifetime` parameter.
+```text
+USERNAME-session-abc123:PASSWORD
+```
 
-When specifying any geo targeting parameters, the first request will use the specified parameters, and all subsequent requests will use the same IP address. If you change the targeting while maintaining the same session, the IP address will remain the same.
+- All requests with the same ID use the same IP address, on both ports.
+- A different ID gives a different IP. Run as many sessions in parallel as you need.
+- If the residential IP goes offline, the session can move to another IP before its time is up.
+- The country is fixed by the first request. If you change `cc` and keep the same session ID, the IP stays the same. Use a new ID for another country.
 
-### The`lifetime`parameter
+## `lifetime`
 
-- Specifies the duration for the `session` in minutes.
-- Maximum value is 120 minutes.
-- After the specified time, the IP address will change.
-- If not specified, the session will last for 40 minutes by default.
+How long the session lasts, from 1 to 120 minutes. The default is 40 minutes. Add it after `session`:
 
-If you specify a higher `lifetime` value than the maximum allowed, the request will return a 412 error code.
+```text
+USERNAME-cc-US-session-abc123-lifetime-60:PASSWORD
+```
 
-## **Examples**
-
-Below are examples of using Sticky sessions in different programming languages: CURL, Python, and JavaScript.
+## Examples
 
 <Tabs>
-  <Tab title="CURL">
+  <Tab title="cURL">
     ```bash
-    # Using session parameter
-    curl -x USERNAME-session-abc123:PASSWORD@proxy.pingnetwork.io:7776 https://ipecho.net/plain
-    
-    # Using session with lifetime (60 minutes)
-    curl -x USERNAME-session-abc123-lifetime-60:PASSWORD@proxy.pingnetwork.io:7776 https://ipecho.net/plain
-    
-    # Session with geo targeting
-    curl -x USERNAME-cc-US-session-abc123:PASSWORD@proxy.pingnetwork.io:7776 https://ipecho.net/plain
+    # Both requests show the same IP
+    curl -x http://USERNAME-cc-US-session-abc123:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/ip
+    curl -x http://USERNAME-cc-US-session-abc123:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/ip
     ```
   </Tab>
   <Tab title="Python">
     ```python
+    # pip install requests
     import requests
-    
-    # Using session parameter
-    proxies = {
-        'http': 'http://USERNAME-session-abc123:PASSWORD@proxy.pingnetwork.io:7776',
-        'https': 'https://USERNAME-session-abc123:PASSWORD@proxy.pingnetwork.io:7777'
-    }
-    
-    # Make multiple requests with the same IP
-    for i in range(3):
-        response = requests.get('https://ipecho.net/plain', proxies=proxies)
-        print(f"Request {i+1}: {response.text.strip()}")
-    
-    # Using session with lifetime
-    proxies_with_lifetime = {
-        'http': 'http://USERNAME-session-xyz789-lifetime-30:PASSWORD@proxy.pingnetwork.io:7776',
-        'https': 'https://USERNAME-session-xyz789-lifetime-30:PASSWORD@proxy.pingnetwork.io:7777'
-    }
-    
-    response = requests.get('https://ipecho.net/plain', proxies=proxies_with_lifetime)
-    print(f"Session with 30min lifetime: {response.text.strip()}")
+
+    proxy = "http://USERNAME-cc-US-session-abc123-lifetime-60:PASSWORD@proxy.pingnetwork.io:7776"
+    proxies = {"http": proxy, "https": proxy}
+
+    for _ in range(3):
+        response = requests.get("https://ipinfo.io/ip", proxies=proxies, timeout=30)
+        print(response.text)
     ```
   </Tab>
-  <Tab title="Javascript">
+  <Tab title="Node.js">
     ```javascript
-    const axios = require('axios');
-    const HttpsProxyAgent = require('https-proxy-agent');
-    
-    // Using session parameter
-    const sessionProxyUrl = 'http://USERNAME-session-abc123:PASSWORD@proxy.pingnetwork.io:7776';
-    const sessionAgent = new HttpsProxyAgent(sessionProxyUrl);
-    
-    // Make multiple requests with the same IP
-    async function testSession() {
-        for (let i = 0; i < 3; i++) {
-            try {
-                const response = await axios.get('https://ipecho.net/plain', { 
-                    httpsAgent: sessionAgent 
-                });
-                console.log(`Request ${i+1}: ${response.data.trim()}`);
-            } catch (error) {
-                console.error(`Request ${i+1} failed:`, error.message);
-            }
-        }
+    // npm install axios https-proxy-agent
+    // Save as example.mjs
+    import axios from "axios";
+    import { HttpsProxyAgent } from "https-proxy-agent";
+
+    const agent = new HttpsProxyAgent(
+      "http://USERNAME-cc-US-session-abc123-lifetime-60:PASSWORD@proxy.pingnetwork.io:7776"
+    );
+
+    for (let i = 0; i < 3; i++) {
+      const response = await axios.get("https://ipinfo.io/ip", {
+        httpsAgent: agent,
+        proxy: false,
+        timeout: 30000,
+      });
+      console.log(response.data);
     }
-    
-    // Using session with lifetime
-    const lifetimeProxyUrl = 'http://USERNAME-session-xyz789-lifetime-45:PASSWORD@proxy.pingnetwork.io:7776';
-    const lifetimeAgent = new HttpsProxyAgent(lifetimeProxyUrl);
-    
-    async function testSessionWithLifetime() {
-        try {
-            const response = await axios.get('https://ipecho.net/plain', { 
-                httpsAgent: lifetimeAgent 
-            });
-            console.log(`Session with 45min lifetime: ${response.data.trim()}`);
-        } catch (error) {
-            console.error('Session request failed:', error.message);
-        }
-    }
-    
-    testSession();
-    testSessionWithLifetime();
     ```
   </Tab>
 </Tabs>

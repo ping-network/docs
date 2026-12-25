@@ -15,17 +15,47 @@
   "navigation": {
     "tabs": [
       {
+        "tab": "Residential Proxies",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "proxy/residential/getting-started",
+              "proxy/residential/pricing"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "proxy/residential/making-requests",
+              "proxy/geotarget/country",
+              "proxy/residential/sessions"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "proxy/residential/errors",
+              "proxy/residential/faqproxies",
+              "help/support"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "Documentation",
         "groups": [
           {
             "group": "Introduction",
-            "pages": ["quickstart"]
+            "pages": [
+              "quickstart"
+            ]
           },
           {
             "group": "About Ping Network",
             "pages": [
               "what-is-ping",
-              "overview/key-features", 
+              "overview/key-features",
               "overview/solutions",
               "overview/contribute"
             ]
@@ -46,7 +76,9 @@
           },
           {
             "group": "Help center",
-            "pages": ["help/faq", "help/support"]
+            "pages": [
+              "help/faq"
+            ]
           }
         ]
       },
@@ -55,7 +87,9 @@
         "groups": [
           {
             "group": "For businesses",
-            "pages": ["Clients/API-overview"]
+            "pages": [
+              "Clients/API-overview"
+            ]
           },
           {
             "group": "API Endpoints",
@@ -63,34 +97,6 @@
               "source": "/swagger.json",
               "directory": "api-reference"
             }
-          }
-        ]
-      },
-      {
-        "tab": "Residential Proxies",
-        "groups": [
-          {
-            "group": "Introduction",
-            "pages": [
-              "proxy/residential/getting-started"
-            ]
-          },
-          {
-            "group": "Geo Targeting",
-            "pages": [
-              "proxy/geotarget/residentalproxiesgeo",
-              "proxy/geotarget/country",
-              "proxy/geotarget/region",
-              "proxy/geotarget/city"
-            ]
-          },
-          {
-            "group": "Guidance",
-            "pages": [
-              "proxy/residential/making-requests",
-              "proxy/residential/sessions",
-              "proxy/residential/faqproxies"
-            ]
           }
         ]
       }
@@ -116,6 +122,20 @@
     {
       "type": "discord",
       "url": "https://discord.gg/pingnetwork"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/proxy/geotarget/city",
+      "destination": "/proxy/geotarget/country"
+    },
+    {
+      "source": "/proxy/geotarget/region",
+      "destination": "/proxy/geotarget/country"
+    },
+    {
+      "source": "/proxy/geotarget/residentalproxiesgeo",
+      "destination": "/proxy/geotarget/country"
     }
   ]
 }

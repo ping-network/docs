@@ -1,47 +1,52 @@
 ---
 title: "FAQ"
+description: "Short answers about residential proxies."
 ---
 
-### Which ports do you use for proxies?
+### Which address and ports do I use?
 
-We always use the same ports: 7776 for HTTP and 7777 for HTTPS. These ports are fixed for this proxy service and do not change between sessions.
+`proxy.pingnetwork.io`, port `7776` for a plain HTTP connection or `7777` for a TLS connection to the proxy. Both open `http://` and `https://` sites. The ports do not change.
 
-### Is there a limit on the number of simultaneous sessions?
+### Where do I get a proxy login?
 
-There is no limit on the number of simultaneous sessions for the proxy service. You can open as many concurrent connections as your client and network allow.
+Create it yourself in the dashboard: [Residential Proxies → Credentials](https://dashboard.pingnetwork.io/residential-proxies/credentials).
 
-### Can one port handle multiple geographic locations at the same time?
+### Is there a limit on concurrent connections?
 
-Yes, a single port can handle requests that resolve to different IPs and locations. The port itself is shared while the backend assigns different device IPs per request or session.
+No.
 
-### Do I need a session parameter to get different IPs for parallel streams?
+### Can one port serve several countries at the same time?
 
-No, the session parameter is optional and not required to get different IPs for parallel streams. Without sessions, every new request receives a different IP address automatically.
+Yes. The country is part of the username, so each connection can ask for its own.
 
-### When should I use the session parameter?
+### How often does the IP address change?
 
-Use a session only when you need to keep the same IP address across multiple requests. Sessions pin a consistent IP to a stream so repeated requests look like they come from one device.
+On every new connection, unless you use a session. If your client reuses a connection, all requests on it share one IP.
 
-### If I run 100 parallel threads without sessions, will they all get different IPs?
+### Do parallel threads get different IPs?
 
-Yes, 100 parallel threads without sessions will receive different IPs for each request. The system will assign randomized device IPs for each request automatically.
+Each connection gets a random IP from the pool. Repeats are rare but possible.
 
-### How often does the IP change if I do not use sessions, and how fast is the change?
+### When do I need a session?
 
-If you do not use sessions, the IP changes on every new request and this happens instantly. There is no measurable overhead or delay for the IP change in normal operation.
+When several requests must come from one IP address, for example in a browser or after a login. See [Sessions](/proxy/residential/sessions).
 
-### If an IP drops during an active session, will it get replaced automatically?
+### What happens if the IP goes offline during a session?
 
-Yes, if an IP becomes invalid during a session the system will replace it automatically with a valid IP. Your session will continue using the new assigned device IP without extra action.
+The session can move to another IP address. If a request fails, retry it.
 
-### Which country codes are valid for geo selection and can countries disappear from the list?
+### Can I choose a city or a state?
 
-All ISO 3166-1 country codes are valid for selection when devices exist there. Countries do not disappear from the code list, but some exotic locations may temporarily lack available devices.
+No, only a country. See [Country Targeting](/proxy/geotarget/country).
 
-### Is there any performance overhead to changing IPs per request versus using sessions?
+### Is SOCKS5 supported?
 
-There is no performance overhead for changing IPs per request; changes occur instantly and transparently. The only difference is whether requests consistently originate from the same device or from random devices.
+No, only HTTP and HTTPS proxies.
 
-### Practical recommendation for parallel streams and browser use
+### I topped up and still get 407. Why?
 
-For parallel browser streams use sessions when you need stable IPs between requests. If you need many unique IPs quickly, omit sessions and rely on automatic per-request rotation.
+The proxy remembers a refused login for up to 10 minutes. Wait 10 minutes and try again. If it still fails, see [Errors](/proxy/residential/errors).
+
+### Do you offer refunds?
+
+Write to [support@pingnetwork.io](mailto:support@pingnetwork.io) about unused balance and we will sort it out.
