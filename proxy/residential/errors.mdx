@@ -11,7 +11,7 @@ The proxy did not accept the login. Check in this order:
 
 1. **Balance.** An empty balance gives `407` too. Check it in the [dashboard](https://dashboard.pingnetwork.io/residential-proxies).
 2. **Username and password.** Copy them again from [Credentials](https://dashboard.pingnetwork.io/residential-proxies/credentials). The dashboard login does not work here, and neither does an archived credential.
-3. **Parameters.** The order must be `cc`, `session`, `lifetime`. The session ID can contain only letters and digits. The lifetime must be a number from 1 to 120.
+3. **Parameters.** The order must be `cc`, `asn`, `session`, `lifetime`. The session ID can contain only letters and digits. The lifetime must be a number from 1 to 120.
 
 <Note>
   The proxy remembers a refused login for up to 10 minutes. After you top up or fix the problem, wait 10 minutes before you try again.
@@ -22,6 +22,7 @@ The proxy did not accept the login. Check in this order:
 The proxy does not allow this request:
 
 - The country code does not exist. The United Kingdom is `GB`, not `UK`. See the [list of codes](/countries.json).
+- The operator number in `asn` contains anything other than digits, or `asn` stands before `cc`.
 - The site uses `https://` on a port other than 443.
 - The address is a Tor address or a private network address.
 
@@ -33,7 +34,8 @@ No residential IP was available for the request. You see `502` for `https://` si
 
 - Retry on a new connection.
 - If you use a session, try a new session ID.
-- If one country keeps failing, it may have no IPs online now. Try another country.
+- If one country or [operator](/proxy/geotarget/country#network-operator) keeps failing, it may have no IPs online now. Try another one.
+- Check the username. For `https://` sites, a wrong order of parameters or a wrong session ID gives `502` too. See [Username parameters](/proxy/residential/making-requests#username-parameters).
 
 ## Connection reset or timeout
 

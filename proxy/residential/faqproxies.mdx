@@ -37,7 +37,11 @@ The session can move to another IP address. If a request fails, retry it.
 
 ### Can I choose a city or a state?
 
-No, only a country. See [Country Targeting](/proxy/geotarget/country).
+No, only a country and a network operator. See [Country Targeting](/proxy/geotarget/country).
+
+### I changed the operator but the IP address is the same. Why?
+
+You kept the same session ID. A session stays on the IP address from its first request. Use a separate session ID for each operator, see [Sessions](/proxy/residential/sessions).
 
 ### Is SOCKS5 supported?
 
