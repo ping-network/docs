@@ -64,6 +64,39 @@ console.log(data.content);
 
 You can also send the key in the `X-API-Key` header instead of `Authorization`.
 
+## Without an API key
+
+You can open 25 pages a day for free without a key or an account. Send the same request without the `Authorization` header:
+
+```bash
+curl -X POST https://scraper.pingnetwork.io/v1/scrape \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://example.com", "format": "markdown"}'
+```
+
+The response has one more field, `trial`. If a page could not be opened, `trial` is inside `error`.
+
+```json
+{
+  "trial": {
+    "limit": 25,
+    "remaining": 24,
+    "reset_at": "2026-12-26T00:00:00Z"
+  }
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `limit` | Free pages per day for your IP address |
+| `remaining` | Free pages you can still open today |
+| `reset_at` | When the limit resets, always 00:00 UTC |
+
+- The limit is per IP address. Programs that run in the same cloud can share one address and its 25 pages.
+- All free pages also come from one shared daily pool. It can run out before you use your 25. The free pages and their limits can change.
+- You can send 2 requests at the same time and 100 a day, failed ones included. Only ports 80 and 443 are allowed.
+- A failed request uses a free page only if the target site did answer, but with a captcha, an error or a page over 10 MB.
+
 ## Parameters
 
 The request body is JSON, up to 16 KB. Unknown fields return an error.
@@ -147,12 +180,13 @@ Errors are JSON. Use `code` in your program, because the text in `message` can c
 | HTTP | Code | What to do |
 | --- | --- | --- |
 | 400 | `invalid_request`, `invalid_url`, `invalid_country`, `invalid_format` | Fix the request. Private and local addresses are not allowed |
-| 401 | `unauthorized` | Check the key. It is missing, wrong or revoked |
+| 401 | `unauthorized` | Check the key. It is wrong or revoked. If you sent no key, free pages are not available right now: [get an API key](#get-an-api-key) |
 | 402 | `insufficient_balance` | Free requests are used up. [Top up](/proxy/residential/pricing#top-up) |
 | 403 | `account_disabled` | Write to [support](/help/support) |
 | 403 | `domain_blocked` | This site is not allowed |
-| 429 | `concurrency_limit` | Wait until one of your 5 requests finishes |
+| 429 | `concurrency_limit` | Wait until one of your requests finishes: 5 at the same time per key, 2 without a key |
 | 429 | `blocked_limit_reached` | Daily limit of blocked and error pages. Wait until 00:00 UTC |
+| 429 | `trial_limit_reached` | Only without an API key: the free pages for today are used up. Wait the number of seconds in the `Retry-After` header, until 00:00 UTC, or [get an API key](#get-an-api-key) |
 | 502 | `target_blocked` | The site returned a captcha. Try `render: true` or another country |
 | 502 | `target_error` | The site returned an error, see `target_status` |
 | 502 | `response_too_large` | The page is larger than 10 MB |

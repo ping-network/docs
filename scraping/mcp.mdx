@@ -4,13 +4,31 @@ sidebarTitle: "MCP for AI agents"
 description: "Give your agent the web."
 ---
 
-The Ping MCP server lets an AI agent open public web pages. It uses the same API key, price and limits as the [Scraper API](/scraping/scraper-api).
+The Ping MCP server lets an AI agent open public web pages. You can try it without an API key. With a key, the price and limits are the same as in the [Scraper API](/scraping/scraper-api).
 
 ```
 https://scraper.pingnetwork.io/mcp
 ```
 
-## Connect
+## Try it without an API key
+
+Connect the server without a key, and your agent can open 25 pages a day for free. You don't need an account or a card. In Claude Code, run:
+
+```bash
+claude mcp add --transport http ping-scraper https://scraper.pingnetwork.io/mcp
+```
+
+In other clients, add the same address without the `Authorization` header.
+
+- The limit is per IP address and resets at 00:00 UTC. Agents that run in the same cloud service can share one address and its 25 pages.
+- JavaScript rendering and country selection work the same as with a key.
+- All free pages also come from one shared daily pool. It can run out before you use your 25. The free pages and their limits can change.
+
+When the free pages run out, the agent gets the `trial_limit_reached` error with the steps to get a key.
+
+For regular use, connect with an API key: the first 200 requests are free, then it is $1 per 1,000 successful requests. If you already added the server without a key, remove it first with `claude mcp remove ping-scraper`.
+
+## Connect with an API key
 
 First [create an API key](/scraping/scraper-api#get-an-api-key) and replace `YOUR_API_KEY` with it.
 
