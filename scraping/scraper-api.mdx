@@ -1,0 +1,161 @@
+---
+title: "Scraper API"
+description: "Send a URL, get the page back as HTML or Markdown."
+---
+
+```
+POST https://scraper.pingnetwork.io/v1/scrape
+```
+
+## Get an API key
+
+1. [Sign up or sign in](https://dashboard.pingnetwork.io/sign-up) to the dashboard.
+2. Open [Scraping API](https://dashboard.pingnetwork.io/scraping-api) and click **Create key**.
+3. Copy the key. It starts with `ping_sk_` and is shown only once.
+
+You can have up to 10 active keys. If a key leaks, click **Revoke** next to it. It stops working within about 30 seconds.
+
+## First request
+
+Replace `YOUR_API_KEY` with your key.
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://scraper.pingnetwork.io/v1/scrape \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://example.com", "format": "markdown"}'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://scraper.pingnetwork.io/v1/scrape",
+    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    json={"url": "https://example.com", "format": "markdown"},
+    timeout=70,
+)
+data = response.json()
+if not response.ok:
+    raise RuntimeError(f"{data['error']['code']}: {data['error']['message']}")
+print(data["content"])
+```
+
+```javascript Node.js
+// Node.js 18 or newer. Save as scrape.mjs
+const response = await fetch("https://scraper.pingnetwork.io/v1/scrape", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer YOUR_API_KEY",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ url: "https://example.com", format: "markdown" }),
+});
+const data = await response.json();
+if (!response.ok) {
+  throw new Error(`${data.error.code}: ${data.error.message}`);
+}
+console.log(data.content);
+```
+
+</CodeGroup>
+
+You can also send the key in the `X-API-Key` header instead of `Authorization`.
+
+## Parameters
+
+The request body is JSON, up to 16 KB. Unknown fields return an error.
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `url` | string | required | Public `http` or `https` page, up to 2,048 characters |
+| `render` | boolean | `false` | `true` opens the page in a browser and runs JavaScript |
+| `country` | string | any | Two-letter country code of the exit IP, for example `us` or `gb` |
+| `format` | string | `html` | `html` or `markdown` |
+
+Some sites, for example Amazon and Booking.com, are always rendered, even with `render` set to `false`. The price is the same.
+
+## Response
+
+```json
+{
+  "request_id": "scr_01JDXK3V8Q6R4M2N7P5T9W0YZA",
+  "url": "https://example.com",
+  "final_url": "https://example.com",
+  "status_code": 200,
+  "format": "markdown",
+  "content": "# Example Domain\n\n...",
+  "render": false,
+  "charged": false,
+  "free": true,
+  "elapsed_ms": 2140
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `content` | The page in the format you asked for |
+| `status_code` | HTTP status of the target site |
+| `final_url` | Page address after redirects |
+| `render` | Whether the page was opened in a browser |
+| `free` | `true` if the request used one of your free requests |
+| `charged` | `true` if the request is paid from your balance |
+| `request_id` | Include it when you write to support. It is also in the `X-Request-Id` header |
+
+## Price
+
+- **$1 per 1,000 successful requests.** Rendering costs the same.
+- **The first 200 requests are free**, once per account.
+- **Failed requests are never charged to your balance.**
+
+A request is successful when the site answers with a 2xx, 3xx, 404 or 410 status and the page is not a captcha.
+
+<Note>
+  While you still have free requests, a failed request can use one of them if the target site did answer, but with a captcha, an error or a page over 10 MB.
+</Note>
+
+Paid requests use the same balance as residential proxies. The balance is kept in GB, so each request takes the traffic that costs $0.001 at your price per GB. For example, at $1 per GB, 1,000 requests take 1 GB. The balance is updated once an hour. See [how to top up](/proxy/residential/pricing#top-up).
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| Requests at the same time | 5 per key |
+| Time per request | 60 seconds |
+| Page size | 10 MB |
+| Blocked and error pages per day | 20, plus 1 for every 4 successful requests that day |
+
+The daily limit counts the same failed requests: a captcha, an error or a page over 10 MB. When you reach it, the API returns `blocked_limit_reached` until 00:00 UTC. Successful requests raise the limit.
+
+## Errors
+
+Errors are JSON. Use `code` in your program, because the text in `message` can change.
+
+```json
+{
+  "error": {
+    "code": "target_blocked",
+    "message": "Target site returned a captcha or bot challenge instead of the page",
+    "request_id": "scr_01JDXK3V8Q6R4M2N7P5T9W0YZA",
+    "target_status": 200
+  }
+}
+```
+
+| HTTP | Code | What to do |
+| --- | --- | --- |
+| 400 | `invalid_request`, `invalid_url`, `invalid_country`, `invalid_format` | Fix the request. Private and local addresses are not allowed |
+| 401 | `unauthorized` | Check the key. It is missing, wrong or revoked |
+| 402 | `insufficient_balance` | Free requests are used up. [Top up](/proxy/residential/pricing#top-up) |
+| 403 | `account_disabled` | Write to [support](/help/support) |
+| 403 | `domain_blocked` | This site is not allowed |
+| 429 | `concurrency_limit` | Wait until one of your 5 requests finishes |
+| 429 | `blocked_limit_reached` | Daily limit of blocked and error pages. Wait until 00:00 UTC |
+| 502 | `target_blocked` | The site returned a captcha. Try `render: true` or another country |
+| 502 | `target_error` | The site returned an error, see `target_status` |
+| 502 | `response_too_large` | The page is larger than 10 MB |
+| 502 | `provider_error` | The page could not be fetched. Retry |
+| 503 | `service_unavailable` | Temporary problem on our side. Retry later |
+| 504 | `timeout` | The page did not load in 60 seconds. Retry |

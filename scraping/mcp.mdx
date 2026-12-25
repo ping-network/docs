@@ -1,0 +1,73 @@
+---
+title: "MCP Server"
+sidebarTitle: "MCP for AI agents"
+description: "Give your agent the web."
+---
+
+The Ping MCP server lets an AI agent open public web pages. It uses the same API key, price and limits as the [Scraper API](/scraping/scraper-api).
+
+```
+https://scraper.pingnetwork.io/mcp
+```
+
+## Connect
+
+First [create an API key](/scraping/scraper-api#get-an-api-key) and replace `YOUR_API_KEY` with it.
+
+<Tabs>
+  <Tab title="Claude Code">
+    Run in a terminal:
+
+    ```bash
+    claude mcp add --transport http ping-scraper https://scraper.pingnetwork.io/mcp --header "Authorization: Bearer YOUR_API_KEY"
+    ```
+
+    Then start Claude Code and run `/mcp` to check that `ping-scraper` is connected. Add `--scope user` to the command to use the server in all your projects.
+  </Tab>
+  <Tab title="Cursor">
+    Add the server to `~/.cursor/mcp.json`, or to `.cursor/mcp.json` in your project:
+
+    ```json
+    {
+      "mcpServers": {
+        "ping-scraper": {
+          "url": "https://scraper.pingnetwork.io/mcp",
+          "headers": {
+            "Authorization": "Bearer YOUR_API_KEY"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Other clients">
+    Setup for Claude Desktop and Windsurf is on the [MCP page](https://dashboard.pingnetwork.io/mcp) of the dashboard.
+
+    Any client that supports Streamable HTTP will work. Send the key in the `Authorization: Bearer` header. If your client cannot set headers, add the key to the address: `https://scraper.pingnetwork.io/mcp?api_key=YOUR_API_KEY`. Treat this address like a password. OAuth is not supported.
+  </Tab>
+</Tabs>
+
+## Try it
+
+Ask your agent:
+
+```text
+Use ping-scraper to fetch https://example.com as markdown and summarize it.
+```
+
+## Tool
+
+The server has one tool, `scrape`.
+
+| Argument | Type | Default | Description |
+| --- | --- | --- | --- |
+| `url` | string | required | Public `http` or `https` page |
+| `render` | boolean | `false` | `true` opens the page in a browser and runs JavaScript |
+| `country` | string | any | Two-letter country code of the exit IP, for example `us` |
+| `format` | string | `markdown` | `markdown` or `html` |
+
+If a page cannot be fetched, the agent gets the error code and a short explanation. The codes are the same as in the [Scraper API](/scraping/scraper-api#errors).
+
+<Warning>
+  Web pages can contain text written to trick an AI agent. Do not let an agent act on page content without your review when it has access to private data or payments.
+</Warning>

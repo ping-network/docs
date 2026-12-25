@@ -1,18 +1,21 @@
 ---
 title: "Web Scraping"
-description: "What works today and what is coming."
+sidebarTitle: "Overview"
+description: "Three ways to collect public web data with Ping."
 ---
 
-## Available now: residential proxies
+| | Best for | You pay for |
+| --- | --- | --- |
+| [Scraper API](/scraping/scraper-api) | Getting a page as HTML or Markdown with one request | $1 per 1,000 successful requests, first 200 requests free |
+| [MCP server](/scraping/mcp) | AI agents and assistants such as Claude Code and Cursor | Same as the Scraper API |
+| [Residential proxies](/proxy/residential/getting-started) | Your own scraper or browser, full control over requests | Traffic, [$1 per GB](/proxy/residential/pricing), lower with volume |
 
-Connect your scraper to [residential proxies](/proxy/residential/getting-started). They work with any tool that supports an HTTP proxy, for example Python requests, Scrapy, Playwright or Puppeteer.
+All three use one account and one balance.
 
-- Choose a country with [`cc`](/proxy/geotarget/country).
-- Open a new connection for a new IP, or keep one with a [session](/proxy/residential/sessions).
-- See [Making Requests](/proxy/residential/making-requests) for code examples.
+## Which one to choose
 
-## Coming soon: Scraper API and MCP
+- **Scraper API** if you want the content of a page and do not want to run browsers or manage IPs. Set `render` to `true` for pages that need JavaScript.
+- **MCP** if an AI agent decides which pages to open.
+- **Residential proxies** if you already have a scraper, need to log in, send forms, or keep the same IP with a [session](/proxy/residential/sessions).
 
-We are preparing a Scraper API and an MCP server for AI agents. They are not open to customers yet. We will publish documentation here when they are.
-
-If you want to tell us what you need, open [Scraping API](https://dashboard.pingnetwork.io/scraping-api) in the dashboard and click **Request integration**, or write to [support@pingnetwork.io](mailto:support@pingnetwork.io).
+Some sites block automated requests, so no tool can open every page every time. Test your target sites on free requests first.
