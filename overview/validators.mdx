@@ -2,7 +2,7 @@
 title: "Validators"
 icon: "trowel-bricks"
 iconType: "solid"
-description: "Validators are a critical part of Ping’s decentralized infrastructure."
+description: "The role validators were designed to play in the network."
 ---
 
 import DesignNote from "/snippets/design-note.mdx";
@@ -11,15 +11,13 @@ import DesignNote from "/snippets/design-note.mdx";
 
 ## Introduction
 
-Validators operate on a specialized Layer 2 (L2) system built on top of Solana, and are responsible for validating network activity, managing access, and distributing rewards. Validators are a core part of the Ping Network. They help keep the network secure, fair, and operational by handling key responsibilities:
+Validators were designed to operate on a specialized Layer 2 (L2) system on top of Solana and to be responsible for validating network activity, managing access, and distributing rewards. Their key responsibilities in the design:
 
 - Verify node performance
 - Maintain a live registry of active providers
 - Ensure the bandwidth network runs smoothly
 
-They play a central role in scaling the Ping Network, without compromising on speed, privacy, or decentralization.
-
-> Ping’s architecture is built with strict data boundaries — validators never have access to user traffic or private content.
+> The architecture was designed with strict data boundaries: validators do not get access to user traffic or private content.
 
 <Frame>
   ![Scheme1 Pn](/images/scheme1.png)
@@ -27,21 +25,19 @@ They play a central role in scaling the Ping Network, without compromising on sp
 
 ## Discovery AVS
 
-Discovery AVS is part of the Ping backend. It helps nodes find available validators and sends relevant data to the web app. It also monitors the network for abnormal behavior. When a malicious node is detected, AVS signs a penalty transaction and broadcasts it to the L2 ledger — triggering enforcement.
+Discovery AVS was designed as part of the Ping backend. It was to help nodes find available validators, send relevant data to the web app and monitor the network for abnormal behavior. When a malicious node is detected, AVS was to sign a penalty transaction and broadcast it to the L2 ledger.
 
-> AVS operates strictly at the network level. It does not access or analyze user traffic.
->
-> Its role is to maintain the integrity of the system without compromising privacy.
+> In the design, AVS operates strictly at the network level and does not access or analyze user traffic.
 
 ## NCN — Node Consensus Network
 
-The Node Consensus Network (NCN) allows nodes and validators to discover and interact with each other trustlessly.
+The Node Consensus Network (NCN) was designed to let nodes and validators discover and interact with each other trustlessly:
 
 - Validators publish node’s metadata (IP, uptime, performance) to a Solana-based oracle.
 - Nodes query this oracle to find available validators.
 - Nodes then submit signed proofs to validators.
 
-Validator setup and registry management is supported by the **Cambrian SDK**, which also enables governance operations and validator coordination.
+Validator setup, registry management, governance operations and validator coordination were to be supported by the **Cambrian SDK**.
 
 <Frame>
   ![Scheme2 Pn](/images/scheme2.png)
@@ -49,17 +45,17 @@ Validator setup and registry management is supported by the **Cambrian SDK**, wh
 
 ## Proofs & Smart Contracts (L2)
 
-Ping’s L2 validator layer is powered by smart contracts that handle validation logic, rewards, and reputation. Validators process two main types of proofs:
+The L2 validator layer was designed around smart contracts that handle validation logic, rewards, and reputation. Validators were to process two main types of proofs:
 
 - **Proof-of-Contribution (PoC):** Submitted by nodes to verify bandwidth usage, uptime, and service quality.
 - **Proof-of-Fraud (PoF):** Triggered when a node acts maliciously or incorrectly. PoF is signed by AVS and sent to L2.
 
-Smart contracts involved:
+Smart contracts in the design:
 
 - **Rewards Oracle:** Calculates node rewards based on activity and history.
 - **Reputation Oracle:** Tracks node performance and adjusts rewards dynamically.
 
-> All reward and validation logic is transparent, verifiable, and executed on L2.
+> All reward and validation logic was to be transparent, verifiable, and executed on L2.
 
 ## Staking & Security (Jito Restaking)
 
@@ -69,10 +65,10 @@ Smart contracts involved:
 
 In the design, a validator stakes \$VRT to get validator duties, and **Jito Restaking** secures the L2 ledger.
 
-Rewards are based on:
+Rewards were to be based on:
 
 - Stake size
 - Network performance
 - Ping tokenomics and distribution logic
 
-> If a validator misbehaves and a majority confirms it, **slashing** is applied — burning part of their funds.
+> If a validator misbehaves and a majority confirms it, **slashing** was to be applied — burning part of their funds.
