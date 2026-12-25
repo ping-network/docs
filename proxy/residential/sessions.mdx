@@ -16,7 +16,14 @@ USERNAME-session-abc123:PASSWORD
 - All requests with the same ID use the same IP address, on both ports.
 - A different ID gives a different IP. Run as many sessions in parallel as you need.
 - If the residential IP goes offline, the session can move to another IP before its time is up.
-- The country is fixed by the first request. If you change `cc` and keep the same session ID, the IP stays the same. Use a new ID for another country.
+- The country and the [network operator](/proxy/geotarget/country#network-operator) are fixed by the first request. If you change `cc` or `asn` and keep the same session ID, the IP stays the same and you get no error.
+
+Use a separate session ID for each country and each operator:
+
+```text
+USERNAME-cc-US-asn-7922-session-comcast1:PASSWORD
+USERNAME-cc-US-asn-7018-session-attnet1:PASSWORD
+```
 
 ## `lifetime`
 

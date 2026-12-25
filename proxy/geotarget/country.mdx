@@ -1,6 +1,6 @@
 ---
 title: "Country Targeting"
-description: "Choose the country of the residential IP address."
+description: "Choose the country and the network operator of the residential IP address."
 ---
 
 Add `cc` and a two-letter country code to the username:
@@ -23,8 +23,26 @@ You can download the codes the proxy accepts: <a href="/countries.json" download
 
 The list includes small countries that may have no IPs online at the moment. In that case you get `502` or `503`.
 
+## Network operator
+
+To get an IP address of one internet provider or mobile operator, add `asn` and the number of its network (ASN). Put `asn` right after `cc`. For example, Comcast in the United States is `7922`:
+
+```bash
+curl -x http://USERNAME-cc-US-asn-7922:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/json
+```
+
+The `org` field in the response shows the network of the IP address: `AS7922 Comcast Cable Communications, LLC`.
+
+- Write the number only: `asn-7922`, not `asn-AS7922`. Anything other than digits is refused with `403`.
+- If the operator has no IPs online in the chosen country, you get `502` or `503`. One operator can own several networks, so try another of its numbers.
+- In rare cases the IP address belongs to a different network. If the operator matters for your task, check `org` first.
+
+<Warning>
+  Use a separate session ID for each operator. A [session](/proxy/residential/sessions) keeps the IP address from its first request. If you change `asn` and keep the same session ID, you stay on the previous operator and get no error.
+</Warning>
+
 ## Other locations
 
-Targeting works by country only. Region, state, city and continent cannot be selected.
+Region, state, city and continent cannot be selected.
 
-If you use a [session](/proxy/residential/sessions), the country is fixed by the first request. Start a new session ID to change the country.
+If you use a [session](/proxy/residential/sessions), the country and the operator are fixed by the first request. Start a new session ID to change either of them.

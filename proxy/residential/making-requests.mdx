@@ -16,13 +16,14 @@ USERNAME-cc-US-session-abc123-lifetime-60:PASSWORD
 | Parameter | What it does | Values | Example |
 | --- | --- | --- | --- |
 | `cc` | Country of the IP address | Two-letter country code, any case | `cc-US` |
+| `asn` | [Network operator](/proxy/geotarget/country#network-operator) of the IP address | Network number (ASN), digits only | `asn-7922` |
 | `session` | Keeps the same IP address | 6 to 15 letters and digits | `session-abc123` |
 | `lifetime` | How long the session lasts | 1 to 120 minutes. Not set: no fixed end | `lifetime-60` |
 
 All parameters are optional.
 
 <Warning>
-  Keep this order: `cc`, then `session`, then `lifetime`. A username in a different order is rejected with `407`.
+  Keep this order: `cc`, `asn`, `session`, `lifetime`. A username in a different order does not work: you get `403`, `407` or `502`.
 </Warning>
 
 ## IP rotation
