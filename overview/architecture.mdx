@@ -2,14 +2,14 @@
 title: "Architecture"
 icon: "buildings"
 iconType: "solid"
-description: "Ping utilizes a decentralized network of nodes to create a universal next-gen networking infrastructure tailored for business needs."
+description: "How the decentralized network of nodes was designed."
 ---
 
 import DesignNote from "/snippets/design-note.mdx";
 
 <DesignNote />
 
-By tapping into global resources, including user hardware and dedicated hardware, Ping enables scalable and cost-efficient solutions. Our infrastructure relies on a robust verification layer to ensure secure traffic processing and maintain the integrity of the network. The design is a rollup on Solana, with essential data committed to the blockchain.
+Ping was designed to use global resources, including user hardware and dedicated hardware, for scalable and cost-efficient solutions. A verification layer was to secure traffic processing and maintain the integrity of the network. The design was a rollup on Solana, with essential data committed to the blockchain.
 
 <Frame>
   ![](/doc_architecture\(4\).png)
@@ -17,38 +17,38 @@ By tapping into global resources, including user hardware and dedicated hardware
 
 ## Ping RPC
 
-Ping RPC is the gateway that connects clients to the Ping infrastructure, ensuring secure and efficient interaction. It performs two key functions:
+In the design, Ping RPC is the gateway that connects clients to the Ping infrastructure. It was to perform two key functions:
 
 - **Client Authorization:** Verifies client credentials, billing, and access rights before granting entry to the network
 - **Server Selection:** Dynamically selects the most suitable servers for user requests based on validator ratings and network load
 
-Through Ping RPC, clients benefit from a user-friendly interface for seamless access to the network. At the same time, the infrastructure remains secure as sensitive information is protected, ensuring a robust and reliable system.
+Ping RPC was meant to give clients simple access to the network while sensitive information stays protected.
 
 ## Nodes
 
-Ping’s architecture relies on permissionless nodes that efficiently process traffic, ensuring smooth data flow across the network. By eliminating centralized server clusters, this decentralized model allows independent operators to contribute their hardware, enabling global coverage, scalability, and resilience.
+The architecture was designed around permissionless nodes that process traffic. Instead of centralized server clusters, independent operators were to contribute their hardware for global coverage, scalability, and resilience.
 
-Ping leverages different types of nodes to cater to various business needs:
+The design has two types of nodes:
 
-1. **Edge Nodes:** These include laptops, smartphones, and routers that act as residential proxies. They are essential for AI-driven web scraping, providing unique IPs that reduce the likelihood of being blocked and significantly improve data collection efficiency.
-2. **Server Nodes:** These are dedicated hardware solutions optimized for enterprise-level tasks such as VPN routing and managing high-demand traffic. Server nodes ensure reliability and scalability, making them ideal for businesses with robust infrastructure requirements.
+1. **Edge Nodes:** Laptops, smartphones, and routers that were to act as residential proxies for AI-driven web scraping.
+2. **Server Nodes:** Dedicated hardware for enterprise-level tasks such as VPN routing and high-demand traffic.
 
-When a node is connected, it is automatically registered on the network. Operators are responsible for maintaining uptime, allowing their nodes to relay web requests to public servers effectively. All user data is encrypted, ensuring the highest levels of security and privacy. This encryption means that nodes cannot access complete client information, guaranteeing the confidentiality of user data while maintaining network efficiency. This decentralized node architecture enables Ping to offer secure, scalable, and efficient networking solutions while upholding user privacy and global reliability.
+A connected node was to be registered on the network automatically, and operators were to be responsible for its uptime. User data was to be encrypted, so that nodes do not see complete client information.
 
 ## Validators
 
-Validators are a core part of Ping’s protocol. They verify node activity, track performance, and enforce fair reward distribution through smart contracts. Operating on a custom L2, validators process proofs, apply slashing when needed, and help maintain the integrity of the network — all without accessing user data.
+Validators were designed as a core part of the protocol. They were to verify node activity, track performance, and enforce fair reward distribution through smart contracts. On a custom L2, validators were to process proofs and apply slashing when needed, without accessing user data.
 
 ## Infrastructure Stack
 
-Ping Network is built on top of **Solana**, using it as the foundation for all critical onchain operations — including token logic, reward distribution, and validator registry updates. Solana’s performance and low fees make it ideal for handling protocol-level transactions at scale. \
-To secure its validator layer, Ping integrates **Jito’s re-staking model**, allowing validators to lock liquidity while earning additional rewards. This model supports economic security and enables **slashing** mechanisms for validators who misbehave or underperform.\
-Governance, validator logic, and oracle coordination are managed through **Cambrian’s Node Consensus Network (NCN)** and **Proof of Authority (PoA)** tooling. NCN Operators deploy validator code, manage metadata oracles, and help drive protocol evolution on a dedicated L2 environment.
+Ping Network was designed on top of **Solana** as the foundation for all critical onchain operations — including token logic, reward distribution, and validator registry updates. \
+To secure the validator layer, the design uses **Jito’s re-staking model** with **slashing** mechanisms for validators who misbehave or underperform.\
+Governance, validator logic, and oracle coordination were to be managed through **Cambrian’s Node Consensus Network (NCN)** and **Proof of Authority (PoA)** tooling. NCN Operators were to deploy validator code and manage metadata oracles on a dedicated L2 environment.
 
-## What is designed to live where
+## What was designed to live where
 
 - **On Solana**: token minting and burning, reward distribution, validator metadata, governance state
 - **On L2**: proof verification, fraud detection, smart contracts for reputation and payouts
 - **Offchain**: node activity, bandwidth metrics, and network monitoring handled through Ping’s backend
 
-Ping’s infrastructure stack is designed for long-term resilience. It’s decentralized, modular, and built to scale with real-world usage.
+The stack was designed to be decentralized, modular, and able to scale with real-world usage.
