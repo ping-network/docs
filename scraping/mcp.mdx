@@ -12,13 +12,31 @@ https://scraper.pingnetwork.io/mcp
 
 ## Try it without an API key
 
-Connect the server without a key, and your agent can open 25 pages a day for free. You don't need an account or a card. In Claude Code, run:
+Connect the server without a key, and your agent can open 25 pages a day for free. You don't need an account or a card. Run the command for your client:
 
-```bash
+<CodeGroup>
+
+```bash Claude Code
 claude mcp add --transport http ping-scraper https://scraper.pingnetwork.io/mcp
 ```
 
-In other clients, add the same address without the `Authorization` header.
+```bash Codex
+codex mcp add ping-scraper --url https://scraper.pingnetwork.io/mcp
+```
+
+```bash Hermes
+hermes mcp add ping-scraper --url https://scraper.pingnetwork.io/mcp
+```
+
+```bash OpenClaw
+openclaw mcp add ping-scraper --url https://scraper.pingnetwork.io/mcp --transport streamable-http
+```
+
+</CodeGroup>
+
+Hermes asks whether the server needs authentication: answer no. For OpenClaw, add `--no-probe` if the Gateway is running.
+
+In Cursor and other clients, add the same address without the `Authorization` header.
 
 - The limit is per IP address and resets at 00:00 UTC. Agents that run in the same cloud service can share one address and its 25 pages.
 - JavaScript rendering and country selection work the same as with a key.
@@ -26,7 +44,7 @@ In other clients, add the same address without the `Authorization` header.
 
 When the free pages run out, the agent gets the `trial_limit_reached` error with the steps to get a key.
 
-For regular use, connect with an API key: the first 200 requests are free, then it is $1 per 1,000 successful requests. If you already added the server without a key, remove it first with `claude mcp remove ping-scraper`.
+For regular use, connect with an API key: the first 200 requests are free, then it is $1 per 1,000 successful requests. If you already added the server without a key, remove it first, for example with `claude mcp remove ping-scraper` in Claude Code.
 
 ## Connect with an API key
 
@@ -57,6 +75,49 @@ First [create an API key](/scraping/scraper-api#get-an-api-key) and replace `YOU
       }
     }
     ```
+  </Tab>
+  <Tab title="Codex">
+    Add the server to `~/.codex/config.toml`:
+
+    ```toml
+    [mcp_servers.ping-scraper]
+    url = "https://scraper.pingnetwork.io/mcp"
+    bearer_token_env_var = "PING_API_KEY"
+    ```
+
+    Set `PING_API_KEY` in the shell that starts Codex, then run `codex mcp list` to see the server. The Codex CLI and the IDE extension read the same file.
+  </Tab>
+  <Tab title="Hermes">
+    Add the server to `~/.hermes/config.yaml`:
+
+    ```yaml
+    mcp_servers:
+      ping-scraper:
+        url: "https://scraper.pingnetwork.io/mcp"
+        headers:
+          Authorization: "Bearer ${PING_API_KEY}"
+    ```
+
+    Put `PING_API_KEY=YOUR_API_KEY` in `~/.hermes/.env`, run `/reload mcp`, then check it with `hermes mcp test ping-scraper`.
+  </Tab>
+  <Tab title="OpenClaw">
+    Add the server under `mcp.servers` in the OpenClaw config:
+
+    ```json
+    {
+      "mcp": {
+        "servers": {
+          "ping-scraper": {
+            "url": "https://scraper.pingnetwork.io/mcp",
+            "transport": "streamable-http",
+            "headers": { "Authorization": "Bearer ${PING_API_KEY}" }
+          }
+        }
+      }
+    }
+    ```
+
+    Set `PING_API_KEY` in the environment of OpenClaw. Keep `"transport"`: without it OpenClaw uses SSE, which this server does not support.
   </Tab>
   <Tab title="Other clients">
     Setup for Claude Desktop and Windsurf is on the [MCP page](https://dashboard.pingnetwork.io/mcp) of the dashboard.
