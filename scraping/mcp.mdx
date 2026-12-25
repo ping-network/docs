@@ -38,13 +38,13 @@ Hermes asks whether the server needs authentication: answer no. For OpenClaw, ad
 
 In Cursor and other clients, add the same address without the `Authorization` header.
 
-- The limit is per IP address and resets at 00:00 UTC. Agents that run in the same cloud service can share one address and its 25 pages.
+- The limit is per IP address and resets at 00:00 UTC. Agents that run in the same cloud service can share one address and its 25 pages. All addresses of one network together get 50 pages a day.
 - JavaScript rendering and country selection work the same as with a key.
 - All free pages also come from one shared daily pool. It can run out before you use your 25. The free pages and their limits can change.
 
 When the free pages run out, the agent gets the `trial_limit_reached` error with the steps to get a key.
 
-For regular use, connect with an API key: the first 200 requests are free, then it is $1 per 1,000 successful requests. If you already added the server without a key, remove it first, for example with `claude mcp remove ping-scraper` in Claude Code.
+For regular use, connect with an API key: the first 200 requests are free, then it is $1 per 1,000 successful requests. Until your first top-up, requests with a key come from the same shared daily pool. If you already added the server without a key, remove it first, for example with `claude mcp remove ping-scraper` in Claude Code.
 
 ## Connect with an API key
 

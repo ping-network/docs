@@ -92,7 +92,7 @@ The response has one more field, `trial`. If a page could not be opened, `trial`
 | `remaining` | Free pages you can still open today |
 | `reset_at` | When the limit resets, always 00:00 UTC |
 
-- The limit is per IP address. Programs that run in the same cloud can share one address and its 25 pages.
+- The limit is per IP address. Programs that run in the same cloud can share one address and its 25 pages. All addresses of one network together get 50 pages a day.
 - All free pages also come from one shared daily pool. It can run out before you use your 25. The free pages and their limits can change.
 - You can send 2 requests at the same time and 100 a day, failed ones included. Only ports 80 and 443 are allowed.
 - A failed request uses a free page only if the target site did answer, but with a captcha, an error or a page over 10 MB.
@@ -140,7 +140,7 @@ Some sites, for example Amazon and Booking.com, are always rendered, even with `
 ## Price
 
 - **$1 per 1,000 successful requests.** Rendering costs the same.
-- **The first 200 requests are free**, once per account.
+- **The first 200 requests are free**, once per account. They come from the same daily pool as the free pages without a key, so they can run out for the day before you use all 200. The pool resets at 00:00 UTC. After your first top-up it no longer applies to you.
 - **Failed requests are never charged to your balance.**
 
 A request is successful when the site answers with a 2xx, 3xx, 404 or 410 status and the page is not a captcha.
@@ -155,12 +155,15 @@ Paid requests use the same balance as residential proxies. The balance is kept i
 
 | Limit | Value |
 | --- | --- |
-| Requests at the same time | 5 per key |
+| Requests at the same time | 5 per key. Before your first top-up, 5 for the whole account |
 | Time per request | 60 seconds |
 | Page size | 10 MB |
-| Blocked and error pages per day | 20, plus 1 for every 4 successful requests that day |
+| Failed requests per day | 500, plus 1 for every successful request that day |
+| Of them, blocked and error pages | 20, plus 1 for every 4 successful requests that day |
 
-The daily limit counts the same failed requests: a captcha, an error or a page over 10 MB. When you reach it, the API returns `blocked_limit_reached` until 00:00 UTC. Successful requests raise the limit.
+Blocked and error pages are the ones where the target site did answer, but with a captcha, an error or a page over 10 MB. When you reach one of the daily limits, the API returns `blocked_limit_reached` until 00:00 UTC. Successful requests raise both limits.
+
+A request runs to the end even if you close the connection. If the page is successful, it counts and is charged as usual, so set the timeout of your client to more than 60 seconds.
 
 ## Errors
 
@@ -184,8 +187,9 @@ Errors are JSON. Use `code` in your program, because the text in `message` can c
 | 402 | `insufficient_balance` | Free requests are used up. [Top up](/proxy/residential/pricing#top-up) |
 | 403 | `account_disabled` | Write to [support](/help/support) |
 | 403 | `domain_blocked` | This site is not allowed |
-| 429 | `concurrency_limit` | Wait until one of your requests finishes: 5 at the same time per key, 2 without a key |
-| 429 | `blocked_limit_reached` | Daily limit of blocked and error pages. Wait until 00:00 UTC |
+| 429 | `concurrency_limit` | Wait until one of your requests finishes: 5 at the same time per key, 2 without a key. Before your first top-up, 5 for the whole account |
+| 429 | `free_limit_reached` | Only before your first top-up: free requests are used up for today. Wait the number of seconds in the `Retry-After` header, or [top up](/proxy/residential/pricing#top-up) |
+| 429 | `blocked_limit_reached` | A daily limit of failed requests, see [Limits](#limits). Wait until 00:00 UTC |
 | 429 | `trial_limit_reached` | Only without an API key: the free pages for today are used up. Wait the number of seconds in the `Retry-After` header, until 00:00 UTC, or [get an API key](#get-an-api-key) |
 | 502 | `target_blocked` | The site returned a captcha. Try `render: true` or another country |
 | 502 | `target_error` | The site returned an error, see `target_status` |
