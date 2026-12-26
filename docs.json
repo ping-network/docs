@@ -102,6 +102,18 @@
       }
     ]
   },
+  "footer": {
+    "links": [
+      {
+        "header": "Scraper API and proxies",
+        "items": [
+          { "label": "Customer Terms", "href": "https://pingnetwork.io/customer-terms" },
+          { "label": "Acceptable Use", "href": "https://pingnetwork.io/acceptable-use" },
+          { "label": "Customer Privacy", "href": "https://pingnetwork.io/customer-privacy" }
+        ]
+      }
+    ]
+  },
   "footerSocials": [
     {
       "type": "twitter",
