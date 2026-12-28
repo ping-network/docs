@@ -29,13 +29,13 @@ Open [Residential Proxies → Credentials](https://dashboard.pingnetwork.io/resi
 Replace `USERNAME` and `PASSWORD` with your proxy login:
 
 ```bash
-curl -x http://USERNAME:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/json
+curl -x http://proxy.pingnetwork.io:7776 -U USERNAME:PASSWORD https://ipinfo.io/json
 ```
 
 The response shows the residential IP address your request came from. To choose a country, add it to the username:
 
 ```bash
-curl -x http://USERNAME-cc-US:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/json
+curl -x http://proxy.pingnetwork.io:7776 -U USERNAME-cc-US:PASSWORD https://ipinfo.io/json
 ```
 
 If you get an error instead, see [Errors](/proxy/residential/errors).

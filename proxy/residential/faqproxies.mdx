@@ -3,70 +3,70 @@ title: "FAQ"
 description: "Short answers about residential proxies."
 ---
 
-### Which address and ports do I use?
+## Which address and ports do I use?
 
 `proxy.pingnetwork.io`, port `7776` for a plain HTTP connection or `7777` for a TLS connection to the proxy. Both open `http://` and `https://` sites. The ports do not change.
 
-### Where do I get a proxy login?
+## Where do I get a proxy login?
 
 Create it yourself in the dashboard: [Residential Proxies → Credentials](https://dashboard.pingnetwork.io/residential-proxies/credentials).
 
-### Is there a limit on concurrent connections?
+## Is there a limit on concurrent connections?
 
 No.
 
-### Can one port serve several countries at the same time?
+## Can one port serve several countries at the same time?
 
 Yes. The country is part of the username, so each connection can ask for its own.
 
-### How often does the IP address change?
+## How often does the IP address change?
 
 On every new connection, unless you use a session. If your client reuses a connection, all requests on it share one IP.
 
-### Do parallel threads get different IPs?
+## Do parallel threads get different IPs?
 
 Each connection gets a random IP from the pool. Repeats are rare but possible.
 
-### When do I need a session?
+## When do I need a session?
 
 When several requests must come from one IP address, for example in a browser or after a login. See [Sessions](/proxy/residential/sessions).
 
-### What happens if the IP goes offline during a session?
+## What happens if the IP goes offline during a session?
 
 The session can move to another IP address. If a request fails, retry it.
 
-### Can I choose a city or a state?
+## Can I choose a city or a state?
 
 No, only a country and a network operator. See [Country Targeting](/proxy/geotarget/country).
 
-### I changed the operator but the IP address is the same. Why?
+## I changed the operator but the IP address is the same. Why?
 
 You kept the same session ID. A session stays on the IP address from its first request. Use a separate session ID for each operator, see [Sessions](/proxy/residential/sessions).
 
-### Is SOCKS5 supported?
+## Is SOCKS5 supported?
 
 No, only HTTP and HTTPS proxies.
 
-### I topped up and still get 407. Why?
+## I topped up and still get 407. Why?
 
 The proxy remembers a refused login for up to 10 minutes. Wait 10 minutes and try again. If it still fails, see [Errors](/proxy/residential/errors).
 
-### Do you offer refunds?
+## Do you offer refunds?
 
 Yes. Write to [support{"@"}pingnetwork.io](mailto:support%40pingnetwork.io) within 14 days of a top-up and we refund the part you have not used, minus network and payment processor fees. See the [Customer Terms](https://pingnetwork.io/customer-terms).
 
-### Does the balance expire?
+## Does the balance expire?
 
 No, not while your account is open.
 
-### Can I get an invoice?
+## Can I get an invoice?
 
 Yes, on request. Write to [support{"@"}pingnetwork.io](mailto:support%40pingnetwork.io) with the payment ID and the details of your company.
 
-### Which sites and uses are not allowed?
+## Which sites and uses are not allowed?
 
 Commercial use is allowed. Banking, government and school sites are not. For marketplaces, social networks, ticketing sites and any site where you log in, write to us first. The full list is in the [Acceptable Use Policy](https://pingnetwork.io/acceptable-use).
 
-### What do you log?
+## What do you log?
 
 For each request we keep your IP address, proxy login, the website and port, the residential IP address, the time and the data volume. We delete these records after 90 days. We do not keep the content of your traffic. The full list is in the [Customer Privacy Policy](https://pingnetwork.io/customer-privacy).

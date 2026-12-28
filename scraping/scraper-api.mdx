@@ -13,7 +13,7 @@ POST https://scraper.pingnetwork.io/v1/scrape
 2. Open [Scraping API](https://dashboard.pingnetwork.io/scraping-api) and click **Create key**.
 3. Copy the key. It starts with `ping_sk_` and is shown only once.
 
-You can have up to 10 active keys. If a key leaks, click **Revoke** next to it. It stops working within about 30 seconds.
+You can have up to 10 active keys. If a key leaks, click **Revoke** next to it. It stops working within a minute.
 
 ## First request
 
@@ -147,7 +147,7 @@ Some sites, for example Booking.com, are always rendered, even with `render` set
 - **The first 200 requests are free**, once per account. They come from the same daily pool as the free pages without a key, so they can run out for the day before you use all 200. The pool resets at 00:00 UTC. After your first top-up the pool no longer applies to you, and any free requests you have left still work.
 - **Failed requests are never charged to your balance.**
 
-A request is successful when the site answers with a 2xx, 3xx, 404 or 410 status and the page is not a captcha.
+A request is successful when the site answers with a 2xx, 3xx, 404 or 410 status and the page is not a captcha, an anti-bot check, a login page or an empty stub.
 
 <Note>
   While you still have free requests, a failed request can use one of them if the target site did answer, but with a captcha, an error or a page over 10 MB.
@@ -195,9 +195,11 @@ Errors are JSON. Use `code` in your program, because the text in `message` can c
 | 429 | `free_limit_reached` | Only before your first top-up: free requests are used up for today. Wait the number of seconds in the `Retry-After` header, or [top up](/proxy/residential/pricing#top-up) |
 | 429 | `blocked_limit_reached` | A daily limit of failed requests, see [Limits](#limits). Wait until 00:00 UTC |
 | 429 | `trial_limit_reached` | Only without an API key: the free pages for today are used up. Wait the number of seconds in the `Retry-After` header, until 00:00 UTC, or [get an API key](#get-an-api-key) |
-| 502 | `target_blocked` | The site returned a captcha. Try `render: true` or another country |
+| 502 | `target_blocked` | The site returned a captcha or refused an automated visit. If the page needs JavaScript, try `render: true` once. Otherwise take another source |
 | 502 | `target_error` | The site returned an error, see `target_status` |
 | 502 | `response_too_large` | The page is larger than 10 MB |
 | 502 | `provider_error` | The page could not be fetched. Retry |
 | 503 | `service_unavailable` | Temporary problem on our side. Retry later |
 | 504 | `timeout` | The page did not load in 60 seconds. Retry |
+
+Retry only `provider_error`, `service_unavailable` and `timeout`, two or three times with a pause. Do not repeat `target_blocked`, `target_error` and `response_too_large` in a loop: the answer is usually the same, and each try counts toward your [daily limit](#limits) of failed requests.

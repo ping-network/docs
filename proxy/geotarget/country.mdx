@@ -12,7 +12,7 @@ USERNAME-cc-US:PASSWORD
 Without `cc` you get an IP address from a random country. Country targeting costs nothing extra.
 
 ```bash
-curl -x http://USERNAME-cc-US:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/json
+curl -x http://proxy.pingnetwork.io:7776 -U USERNAME-cc-US:PASSWORD https://ipinfo.io/json
 ```
 
 ## Country codes
@@ -28,7 +28,7 @@ The list includes small countries that may have no IPs online at the moment. In 
 To get an IP address of one internet provider or mobile operator, add `asn` and the number of its network (ASN). Put `asn` right after `cc`. For example, Comcast in the United States is `7922`:
 
 ```bash
-curl -x http://USERNAME-cc-US-asn-7922:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/json
+curl -x http://proxy.pingnetwork.io:7776 -U USERNAME-cc-US-asn-7922:PASSWORD https://ipinfo.io/json
 ```
 
 The `org` field in the response shows the network of the IP address: `AS7922 Comcast Cable Communications, LLC`.

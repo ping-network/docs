@@ -41,8 +41,8 @@ Without `lifetime`, the session has no fixed end. It usually keeps the IP for mo
   <Tab title="cURL">
     ```bash
     # Both requests show the same IP
-    curl -x http://USERNAME-cc-US-session-abc123:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/ip
-    curl -x http://USERNAME-cc-US-session-abc123:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/ip
+    curl -x http://proxy.pingnetwork.io:7776 -U USERNAME-cc-US-session-abc123:PASSWORD https://ipinfo.io/ip
+    curl -x http://proxy.pingnetwork.io:7776 -U USERNAME-cc-US-session-abc123:PASSWORD https://ipinfo.io/ip
     ```
   </Tab>
   <Tab title="Python">
@@ -50,7 +50,8 @@ Without `lifetime`, the session has no fixed end. It usually keeps the IP for mo
     # pip install requests
     import requests
 
-    proxy = "http://USERNAME-cc-US-session-abc123-lifetime-60:PASSWORD@proxy.pingnetwork.io:7776"
+    login = "USERNAME-cc-US-session-abc123-lifetime-60:PASSWORD"
+    proxy = f"http://{login}@proxy.pingnetwork.io:7776"
     proxies = {"http": proxy, "https": proxy}
 
     for _ in range(3):
@@ -65,9 +66,8 @@ Without `lifetime`, the session has no fixed end. It usually keeps the IP for mo
     import axios from "axios";
     import { HttpsProxyAgent } from "https-proxy-agent";
 
-    const agent = new HttpsProxyAgent(
-      "http://USERNAME-cc-US-session-abc123-lifetime-60:PASSWORD@proxy.pingnetwork.io:7776"
-    );
+    const login = "USERNAME-cc-US-session-abc123-lifetime-60:PASSWORD";
+    const agent = new HttpsProxyAgent(`http://${login}@proxy.pingnetwork.io:7776`);
 
     for (let i = 0; i < 3; i++) {
       const response = await axios.get("https://ipinfo.io/ip", {

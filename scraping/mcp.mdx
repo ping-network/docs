@@ -123,7 +123,7 @@ First [create an API key](/scraping/scraper-api#get-an-api-key) and replace `YOU
   <Tab title="Other clients">
     Setup for Claude Desktop and Windsurf is on the [MCP page](https://dashboard.pingnetwork.io/mcp) of the dashboard.
 
-    Any client that supports Streamable HTTP will work. Send the key in the `Authorization: Bearer` header. If your client cannot set headers, add the key to the address: `https://scraper.pingnetwork.io/mcp?api_key=YOUR_API_KEY`. Treat this address like a password. OAuth is not supported.
+    Any client that supports Streamable HTTP will work. Send the key in the `Authorization: Bearer` header. If your client cannot set headers, add the key to the address: `https://scraper.pingnetwork.io/mcp?api_key=YOUR_API_KEY`. Addresses end up in logs and browser history, so use a separate key for this client and revoke it when you stop using it. OAuth is not supported.
   </Tab>
 </Tabs>
 

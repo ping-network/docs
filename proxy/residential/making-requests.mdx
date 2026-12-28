@@ -36,13 +36,13 @@ Without a session, every new connection to the proxy gets a random IP address. M
   <Tab title="cURL">
     ```bash
     # Random country
-    curl -x http://USERNAME:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/json
+    curl -x http://proxy.pingnetwork.io:7776 -U USERNAME:PASSWORD https://ipinfo.io/json
 
     # Germany
-    curl -x http://USERNAME-cc-DE:PASSWORD@proxy.pingnetwork.io:7776 https://ipinfo.io/json
+    curl -x http://proxy.pingnetwork.io:7776 -U USERNAME-cc-DE:PASSWORD https://ipinfo.io/json
 
     # Germany, TLS connection to the proxy
-    curl -x https://USERNAME-cc-DE:PASSWORD@proxy.pingnetwork.io:7777 https://ipinfo.io/json
+    curl -x https://proxy.pingnetwork.io:7777 -U USERNAME-cc-DE:PASSWORD https://ipinfo.io/json
     ```
   </Tab>
   <Tab title="Python">
@@ -50,7 +50,8 @@ Without a session, every new connection to the proxy gets a random IP address. M
     # pip install requests
     import requests
 
-    proxy = "http://USERNAME-cc-DE:PASSWORD@proxy.pingnetwork.io:7776"
+    login = "USERNAME-cc-DE:PASSWORD"
+    proxy = f"http://{login}@proxy.pingnetwork.io:7776"
     proxies = {"http": proxy, "https": proxy}
 
     response = requests.get("https://ipinfo.io/json", proxies=proxies, timeout=30)
@@ -64,9 +65,8 @@ Without a session, every new connection to the proxy gets a random IP address. M
     import axios from "axios";
     import { HttpsProxyAgent } from "https-proxy-agent";
 
-    const agent = new HttpsProxyAgent(
-      "http://USERNAME-cc-DE:PASSWORD@proxy.pingnetwork.io:7776"
-    );
+    const login = "USERNAME-cc-DE:PASSWORD";
+    const agent = new HttpsProxyAgent(`http://${login}@proxy.pingnetwork.io:7776`);
 
     const response = await axios.get("https://ipinfo.io/json", {
       httpsAgent: agent,
