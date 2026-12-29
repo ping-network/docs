@@ -15,6 +15,8 @@ POST https://scraper.pingnetwork.io/v1/scrape
 
 You can have up to 10 active keys. If a key leaks, click **Revoke** next to it. It stops working within a minute.
 
+An AI agent with a crypto wallet can get a key without an account: [pay with USDC over x402](/scraping/x402).
+
 ## First request
 
 Replace `YOUR_API_KEY` with your key.
@@ -144,7 +146,7 @@ Some sites, for example Booking.com, are always rendered, even with `render` set
 ## Price
 
 - **$1 per 1,000 successful requests.** Rendering costs the same.
-- **The first 200 requests are free**, once per account. They come from the same daily pool as the free pages without a key, so they can run out for the day before you use all 200. The pool resets at 00:00 UTC. After your first top-up the pool no longer applies to you, and any free requests you have left still work.
+- **The first 200 requests are free**, once per dashboard account. They come from the same daily pool as the free pages without a key, so they can run out for the day before you use all 200. The pool resets at 00:00 UTC. After your first top-up the pool no longer applies to you, and any free requests you have left still work.
 - **Failed requests are never charged to your balance.**
 
 A request is successful when the site answers with a 2xx, 3xx, 404 or 410 status and the page is not a captcha, an anti-bot check, a login page or an empty stub.
@@ -154,6 +156,8 @@ A request is successful when the site answers with a 2xx, 3xx, 404 or 410 status
 </Note>
 
 Paid requests use the same balance as residential proxies. The balance is kept in GB, so each request takes the traffic that costs $0.001 at your price per GB. For example, at $1 per GB, 1,000 requests take 1 GB. The balance is updated once an hour. See [how to top up](/proxy/residential/pricing#top-up).
+
+Pages [bought in USDC over x402](/scraping/x402) cost the same, $1 per 1,000. They are counted in pages and kept on the wallet, separately from the dashboard balance.
 
 ## Limits
 
@@ -189,6 +193,7 @@ Errors are JSON. Use `code` in your program, because the text in `message` can c
 | 400 | `invalid_request`, `invalid_url`, `invalid_country`, `invalid_format` | Fix the request. Private and local addresses are not allowed |
 | 401 | `unauthorized` | Check the key. It is wrong or revoked. If you sent no key, free pages are not available right now: [get an API key](#get-an-api-key) |
 | 402 | `insufficient_balance` | Free requests are used up. [Top up](/proxy/residential/pricing#top-up) |
+| 403 | `insufficient_balance` | Only for keys [bought with USDC](/scraping/x402): the wallet has no pages left. [Buy more](/scraping/x402#buy-more-pages), or wait if your other requests are still running |
 | 403 | `account_disabled` | Write to [support](/help/support) |
 | 403 | `domain_blocked` | This site is not allowed |
 | 429 | `concurrency_limit` | Wait until one of your requests finishes: 5 at the same time per key, 2 without a key. Before your first top-up, 5 for the whole account |

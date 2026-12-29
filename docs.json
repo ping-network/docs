@@ -37,7 +37,8 @@
             "pages": [
               "scraping/overview",
               "scraping/scraper-api",
-              "scraping/mcp"
+              "scraping/mcp",
+              "scraping/x402"
             ]
           },
           {

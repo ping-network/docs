@@ -1,0 +1,160 @@
+---
+title: "Pay with USDC over x402"
+sidebarTitle: "Pay with USDC (x402)"
+description: "An AI agent with a wallet buys 1,000 pages for $1 and gets an API key. No account needed."
+---
+
+An agent or a program with a crypto wallet can buy pages by itself. It pays $1 in USDC on Base over the [x402](https://github.com/x402-foundation/x402) protocol and gets an API key for 1,000 pages. There is no sign-up and no card.
+
+| | |
+| --- | --- |
+| Price | $1 for 1,000 pages, JavaScript rendering included |
+| Coin and network | USDC on Base (`eip155:8453`) |
+| Protocol | x402 version 2, scheme `exact` |
+| Network fee | None for the buyer, you don't need ETH |
+| Works with | [Scraper API](/scraping/scraper-api) and [MCP](/scraping/mcp) |
+
+If a person pays, an account in the [dashboard](https://dashboard.pingnetwork.io/scraping-api) is easier: the first 200 requests are free and you can [top up](/proxy/residential/pricing#top-up) in USDT or USDC.
+
+## See the offer
+
+This request costs nothing. It returns HTTP 402 with the price and the address to pay to:
+
+```bash
+curl -i https://scraper.pingnetwork.io/v1/x402/pages
+```
+
+The offer is in the `PAYMENT-REQUIRED` header, encoded in Base64, and in the `payment_required` field of the JSON body. `amount` is in millionths of a USDC, so `1000000` is $1.
+
+<Warning>
+  Do not send USDC to the address by hand. Pages are added only for a payment signed by an x402 client.
+</Warning>
+
+## Buy pages
+
+Any client that supports x402 version 2 will work. This example uses the official Python library. You need Python 3.10 or newer and a wallet with at least 1 USDC on Base.
+
+```bash
+pip install "x402[httpx,evm]"
+```
+
+Put the private key of the wallet in the `WALLET_PRIVATE_KEY` environment variable, then run:
+
+```python
+import asyncio
+import os
+
+from eth_account import Account
+from x402 import x402Client
+from x402.http.clients.httpx import x402HttpxClient
+from x402.mechanisms.evm import EthAccountSigner
+from x402.mechanisms.evm.exact import ExactEvmScheme
+
+wallet = Account.from_key(os.environ["WALLET_PRIVATE_KEY"])
+client = x402Client()
+client.register("eip155:8453", ExactEvmScheme(signer=EthAccountSigner(wallet)))  # Base only
+
+
+async def main():
+    async with x402HttpxClient(client, timeout=60) as http:
+        response = await http.get("https://scraper.pingnetwork.io/v1/x402/pages")
+        print(response.status_code, response.json())
+
+
+asyncio.run(main())
+```
+
+The client reads the offer, signs the payment and repeats the request. Running this code spends $1.
+
+```json
+{
+  "api_key": "ping_sk_...",
+  "charged": true,
+  "pages_left": 1000,
+  "wallet": "0x...",
+  "network": "eip155:8453",
+  "transaction": "0x...",
+  "message": "..."
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `api_key` | Your key. It is shown only once, so save it. The field is missing if you sent a working key of the same wallet with the request |
+| `charged` | `true` if $1 was taken for this request |
+| `pages_left` | Pages the wallet has now |
+| `transaction` | The payment on Base. Missing if nothing was charged |
+
+<Note>
+  Use a separate wallet with a small amount for an agent. Many x402 clients pay without asking, and the official library pays up to $1 at a time by default. If you want to approve each payment yourself, turn this on in your client.
+</Note>
+
+## Use the key
+
+Send the key like any other API key:
+
+```bash
+curl -X POST https://scraper.pingnetwork.io/v1/scrape \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://example.com", "format": "markdown"}'
+```
+
+Check how many pages are left:
+
+```bash
+curl https://scraper.pingnetwork.io/v1/balance \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+```json
+{"free_left": 0, "pages_left": 999}
+```
+
+- Only [successful requests](/scraping/scraper-api#price) use pages. Failed ones are free, up to the [daily limits](/scraping/scraper-api#limits).
+- Pages belong to the wallet, not to the key. All keys of one wallet share them.
+- A wallet has no free requests and no dashboard. Its pages cannot be spent on residential proxies.
+
+## Buy more pages
+
+Repeat the purchase with the same wallet. 1,000 pages are added to what is left, and your keys keep working.
+
+If the wallet still has 1,000 pages or more, you are not charged: you get a new key and `"charged": false`.
+
+## Get a new key
+
+If you lost the key, call this address with the same x402 client and the same wallet:
+
+```
+https://scraper.pingnetwork.io/v1/x402/key
+```
+
+It is free. The client signs a payment as usual, but we use the signature only to check that the wallet is yours and never take the money. The wallet must have at least one page left.
+
+A wallet can have five keys. The sixth one turns off the oldest.
+
+## In MCP
+
+The [MCP server](/scraping/mcp#tools) has two tools for this: `buy_pages` and `restore_key`. They work only if your MCP client supports x402 and has a wallet. If it does not, buy pages with the code above and connect the server [with the key](/scraping/mcp#connect-with-an-api-key).
+
+<Warning>
+  A web page can contain text that tells an agent to pay someone. Do not let an agent make payments because of what it read on a page.
+</Warning>
+
+## Errors
+
+These codes come from `/v1/x402/pages` and `/v1/x402/key`. With a wallet key, `/v1/scrape` returns the [usual codes](/scraping/scraper-api#errors), with one difference: when the pages run out, it answers with HTTP 403 `insufficient_balance`, not 402.
+
+| HTTP | Code | What to do |
+| --- | --- | --- |
+| 400 | `invalid_payment` | The payment could not be read. Check that your client uses x402 version 2 |
+| 402 | `payment_required` | There was no payment, or it was not accepted. The reason is in `message`, for example not enough USDC. Nothing was charged. Sign a new payment |
+| 404 | `no_pages` | Only for a new key: the wallet has no pages left. [Buy pages](#buy-pages) |
+| 409 | `payment_already_used` | Each signature works once. Repeat the request and sign a new one |
+| 503 | `payment_pending` | The payment is not confirmed yet. Wait 15 seconds and repeat the request with the same wallet. You will not be charged twice |
+| 503 | `pages_unavailable` | Pages are not on sale right now. Nothing was charged. Wait the number of seconds in the `Retry-After` header. Pages you already have keep working |
+| 503 | `key_unavailable` | The wallet cannot be checked right now. Wait the number of seconds in the `Retry-After` header |
+
+If the connection breaks during a purchase, repeat it with the same wallet. If the first payment went through, you get a key and are not charged again.
+
+The number of pages on sale is limited, so the sale can close for some time. The [Customer Terms](https://pingnetwork.io/customer-terms) and the [Acceptable Use Policy](https://pingnetwork.io/acceptable-use) apply to these pages too. For help with a payment, write to [support](/help/support) with your wallet address and the transaction.
