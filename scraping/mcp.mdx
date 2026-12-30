@@ -139,7 +139,8 @@ Use ping-scraper to fetch https://example.com as markdown and summarize it.
 
 | Tool | What it does |
 | --- | --- |
-| `scrape` | Opens a page and returns it as Markdown or HTML |
+| `scrape` | Opens a page and returns its text, the fields you need or a file |
+| `pages_left` | Says how many free and paid pages are left. Has no arguments and does not use a page |
 | `buy_pages` | Buys 1,000 pages for $1 in USDC and returns an API key, no account needed |
 | `restore_key` | Returns a new API key for pages the wallet already bought, free of charge |
 
@@ -150,16 +151,18 @@ Use ping-scraper to fetch https://example.com as markdown and summarize it.
 | Argument | Type | Default | Description |
 | --- | --- | --- | --- |
 | `url` | string | required | Public `http` or `https` page |
-| `render` | boolean | `false` | `true` opens the page in a browser and runs JavaScript |
+| `render` | boolean | automatic | Left out, JavaScript runs when the page needs it, for the price of one page. `true` always runs it, `false` never does |
+| `wait_selector` | string | none | CSS selector of an element to wait for. Runs JavaScript |
 | `country` | string | any | Two-letter country code of the exit IP, for example `us` |
-| `format` | string | `markdown` | `markdown` or `html` |
+| `format` | string | `markdown` | `markdown`, `html`, `json` with `extract`, or `file` for a PDF, an image or another file up to 1 MB |
+| `extract` | object | none | Return only these fields as JSON, with the same [rules](/scraping/scraper-api#get-fields-as-json) as in the API |
 | `start_index` | integer | `0` | Character of the page to start from |
 | `max_length` | integer | `100000` | Maximum number of characters to return, up to 10,000,000 |
 | `api_key` | string | none | A key from `buy_pages` or `restore_key`, if the server is connected without a key |
 
 A page longer than `max_length` comes in parts. Each part says which characters it holds, how long the page is and which `start_index` gives the next part. Every part opens the page again and counts as one page. If the page changes between calls, the parts may not match. To get more at once, raise `max_length`, but check how long an answer your client accepts.
 
-If a page cannot be fetched, the agent gets the error code and a short explanation. The codes are the same as in the [Scraper API](/scraping/scraper-api#errors).
+If a page cannot be fetched, the agent gets the error code and a short explanation. The codes are the same as in the [Scraper API](/scraping/scraper-api#errors). For a file over 1 MB the code is `file_too_large`: download it through the API.
 
 <Warning>
   Web pages can contain text written to trick an AI agent. Do not let an agent act on page content without your review when it has access to private data or payments.
