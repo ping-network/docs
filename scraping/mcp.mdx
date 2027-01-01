@@ -1,18 +1,59 @@
 ---
 title: "Web scraping MCP server"
 sidebarTitle: "MCP for AI agents"
-description: "Connect Claude Code, Codex, Cursor, Hermes or OpenClaw to the web. Try it without an API key."
+description: "Connect Claude, Claude Code, Codex, Cursor and other AI agents to the web. Sign in with your Ping account, or try it without one."
 ---
 
-The Ping MCP server lets an AI agent open public web pages. You can try it without an API key. With a key, the price and limits are the same as in the [Scraper API](/scraping/scraper-api).
+The Ping MCP server lets an AI agent open public web pages. Connect it with this address and sign in with your Ping account, no API key needed:
 
 ```
-https://scraper.pingnetwork.io/mcp
+https://scraper.pingnetwork.io/mcp/account
 ```
 
-## Try it without an API key
+The price and limits are the same as in the [Scraper API](/scraping/scraper-api): the first 200 requests are free, then it is $1 per 1,000 successful requests. There are two other ways to connect: [without an account](#try-it-without-an-account), for up to 25 free pages a day, and [with an API key](#connect-with-an-api-key), for clients that cannot open a browser.
 
-Connect the server without a key, and your agent can open up to 25 pages a day for free. You don't need an account or a card. Run the command for your client:
+## Sign in with your Ping account
+
+Your client opens the Ping dashboard in a browser. Sign in or create an account, check the name of the application and click **Allow**. The client can then open pages and charge your Ping balance.
+
+<Tabs>
+  <Tab title="Claude">
+    In Claude on the web or in the desktop app:
+
+    1. Open [Connectors](https://claude.ai/settings/connectors) in the settings and add a custom connector.
+    2. Enter the address `https://scraper.pingnetwork.io/mcp/account`. Claude fills in the name and detects the sign-in method.
+    3. Click **Connect**, sign in to the Ping dashboard and click **Allow**.
+  </Tab>
+  <Tab title="Claude Code">
+    Run in a terminal:
+
+    ```bash
+    claude mcp add --transport http ping-scraper https://scraper.pingnetwork.io/mcp/account
+    ```
+
+    Then start Claude Code, run `/mcp`, choose `ping-scraper` and authenticate. Add `--scope user` to the command to use the server in all your projects.
+  </Tab>
+  <Tab title="Codex">
+    Run in a terminal:
+
+    ```bash
+    codex mcp add ping-scraper --url https://scraper.pingnetwork.io/mcp/account
+    ```
+
+    If the browser does not open, run `codex mcp login ping-scraper`.
+  </Tab>
+  <Tab title="Other clients">
+    Add the same address without any headers. It works in clients that support Streamable HTTP and OAuth sign-in. If yours does not ask you to sign in, connect it [with an API key](#connect-with-an-api-key).
+  </Tab>
+</Tabs>
+
+To see which applications have access or to remove one, open [Account](https://dashboard.pingnetwork.io/account) in the dashboard. A removed application stops working within a minute. Changing your password does not remove access.
+
+If you already added the server with the address `https://scraper.pingnetwork.io/mcp`, remove it first, for example with `claude mcp remove ping-scraper` in Claude Code.
+
+## Try it without an account
+
+With the address `https://scraper.pingnetwork.io/mcp` your agent can open up to 25 pages a day for free. You don't need an account, a key or a card. Run the command for your client:
 
 <CodeGroup>
 
@@ -43,13 +84,13 @@ In Cursor and other clients, add the same address without the `Authorization` he
 - The [Customer Terms](https://pingnetwork.io/customer-terms) and the [Acceptable Use Policy](https://pingnetwork.io/acceptable-use) apply without a key too.
 - All free pages also come from one shared daily pool. It can run out before you use your 25. The free pages and their limits can change.
 
-When the free pages run out, the agent gets the `trial_limit_reached` error with the steps to get a key. An agent whose client has a crypto wallet can [buy pages in USDC](/scraping/x402) without an account.
+When the free pages run out, the agent gets the `trial_limit_reached` error with the steps to get a key, or its client asks you to sign in. An agent whose client has a crypto wallet can [buy pages in USDC](/scraping/x402) without an account.
 
-For regular use, connect with an API key: the first 200 requests are free, then it is $1 per 1,000 successful requests. Until your first top-up, requests with a key come from the same shared daily pool. If you already added the server without a key, remove it first, for example with `claude mcp remove ping-scraper` in Claude Code.
+For regular use, [sign in with your Ping account](#sign-in-with-your-ping-account) or connect with an API key. Until your first top-up, requests of your account come from the same shared daily pool.
 
 ## Connect with an API key
 
-First [create an API key](/scraping/scraper-api#get-an-api-key) and replace `YOUR_API_KEY` with it.
+Use a key if the agent runs on a server or its client cannot sign in through a browser. First [create an API key](/scraping/scraper-api#get-an-api-key) and replace `YOUR_API_KEY` with it.
 
 <Tabs>
   <Tab title="Claude Code">
@@ -123,7 +164,7 @@ First [create an API key](/scraping/scraper-api#get-an-api-key) and replace `YOU
   <Tab title="Other clients">
     Setup for Claude Desktop and Windsurf is on the [MCP page](https://dashboard.pingnetwork.io/mcp) of the dashboard.
 
-    Any client that supports Streamable HTTP will work. Send the key in the `Authorization: Bearer` header. If your client cannot set headers, add the key to the address: `https://scraper.pingnetwork.io/mcp?api_key=YOUR_API_KEY`. Addresses end up in logs and browser history, so use a separate key for this client and revoke it when you stop using it. OAuth is not supported.
+    Any client that supports Streamable HTTP will work. Send the key in the `Authorization: Bearer` header. If your client cannot set headers, add the key to the address: `https://scraper.pingnetwork.io/mcp?api_key=YOUR_API_KEY`. Addresses end up in logs and browser history, so use a separate key for this client and revoke it when you stop using it.
   </Tab>
 </Tabs>
 
@@ -144,7 +185,7 @@ Use ping-scraper to fetch https://example.com as markdown and summarize it.
 | `buy_pages` | Buys 1,000 pages for $1 in USDC and returns an API key, no account needed |
 | `restore_key` | Returns a new API key for pages the wallet already bought, free of charge |
 
-`buy_pages` and `restore_key` need an MCP client that supports x402 and has a crypto wallet, see [Pay with USDC](/scraping/x402). The server does not show them if you connect with a key from the dashboard.
+`buy_pages` and `restore_key` need an MCP client that supports x402 and has a crypto wallet, see [Pay with USDC](/scraping/x402). The server does not show them if you sign in or connect with a key from the dashboard.
 
 ### scrape
 
@@ -158,7 +199,7 @@ Use ping-scraper to fetch https://example.com as markdown and summarize it.
 | `extract` | object | none | Return only these fields as JSON, with the same [rules](/scraping/scraper-api#get-fields-as-json) as in the API |
 | `start_index` | integer | `0` | Character of the page to start from |
 | `max_length` | integer | `100000` | Maximum number of characters to return, up to 10,000,000 |
-| `api_key` | string | none | A key from `buy_pages` or `restore_key`, if the server is connected without a key |
+| `api_key` | string | none | A key from `buy_pages` or `restore_key`, if the server is connected without a key or a sign-in |
 
 A page longer than `max_length` comes in parts. Each part says which characters it holds, how long the page is and which `start_index` gives the next part. Every part opens the page again and counts as one page. If the page changes between calls, the parts may not match. To get more at once, raise `max_length`, but check how long an answer your client accepts.
 
